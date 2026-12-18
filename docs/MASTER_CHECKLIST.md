@@ -47,24 +47,26 @@ Learning priority: High
 ## Phase 3 — Preprocessing & Feature Engineering
 Learning priority: High
 
-- [ ] Define final target variables and eligible populations
-- [ ] Define prediction-time feature availability internally
-- [ ] Handle missing values appropriately
-- [ ] Handle duplicates and inconsistent records
-- [ ] Outlier detection and treatment
-- [ ] Categorical vs numerical variables
-- [ ] One-hot, ordinal and appropriate categorical encoding
-- [ ] Normalization vs standardization
-- [ ] Feature transformations: log and other methods
-- [ ] Temporal feature engineering
-- [ ] Geospatial features and distance calculations
-- [ ] Order-level aggregation
-- [ ] Point-in-time historical features
-- [ ] Feature selection and feature importance
-- [ ] Multicollinearity and VIF
-- [ ] Train-validation-test splitting
-- [ ] Data leakage prevention
-- [ ] Reusable Scikit-learn preprocessing pipelines
+> Status 2026-12-18: **implementation complete and verified** (`src/`, `tests/`, `notebooks/03_feature_engineering.ipynb`); boxes below stay unticked until *you* confirm the concept (conceptual review and decision approval pending). Notes in brackets say where each topic is implemented; learning notes are in `docs/PHASE_3_LEARNING_NOTES.md`.
+
+- [ ] Define final target variables and eligible populations  _(implemented: `src/features/targets.py`, notebook §2; decisions D-27..D-30; learning notes 3, 4, 16)_
+- [ ] Define prediction-time feature availability internally  _(implemented: `src/features/schema.py` stages and `prediction_time`; D-27, D-38; learning notes 1, 2)_
+- [ ] Handle missing values appropriately  _(implemented: schema `MISSINGNESS`, pipelines, notebook §5; D-33, D-34; learning notes 7, 9)_
+- [ ] Handle duplicates and inconsistent records  _(implemented: one row per order asserted, review tie-break, delivery-before-approval and no-approval exclusions; D-27, D-29; learning notes 3, 4, 10b)_
+- [ ] Outlier detection and treatment  _(implemented: flag-only report, nothing removed, capping experimental; notebook §6; D-34; learning note 10)_
+- [ ] Categorical vs numerical variables  _(implemented: registry kinds; learning note 1)_
+- [ ] One-hot, ordinal and appropriate categorical encoding  _(implemented: one-hot with infrequent/unseen handling; notebook §7; D-35; learning note 11)_
+- [ ] Normalization vs standardization  _(implemented: Standard / Robust / none per model family; notebook §8; learning note 12)_
+- [ ] Feature transformations: log and other methods  _(implemented: log1p candidates, `log_mode`, log-target wrapper; notebook §9; D-35; learning note 13)_
+- [ ] Temporal feature engineering  _(implemented: weekday, hour, approval lag, trailing windows; raw month excluded; D-25; learning notes 5, 15)_
+- [ ] Geospatial features and distance calculations  _(implemented: centroid haversine, same-state, missing flags; `src/data/order_table.py`; D-17)_
+- [ ] Order-level aggregation  _(implemented and reconciled: `src/data/order_table.py`; notebook §1; tests)_
+- [ ] Point-in-time historical features  _(implemented and tested: `src/features/history.py`; D-31, D-32; learning notes 5-8, 19, 20)_
+- [ ] Feature selection and feature importance  _(partly: correlation and redundancy review and a proposed linear subset, D-39; model-based selection deferred to Phases 4-6)_
+- [ ] Multicollinearity and VIF  _(implemented: auxiliary-regression VIF, three designs; notebook §10; learning note 14)_
+- [ ] Train-validation-test splitting  _(implemented: reserved window plus five expanding folds with label maturity; notebook §11; D-36, D-37; learning note 15)_
+- [ ] Data leakage prevention  _(implemented and tested: findings §12; learning notes 5, 6, 19)_
+- [ ] Reusable Scikit-learn preprocessing pipelines  _(implemented: linear / tree / distance factories; notebook §13; learning note 18)_
 
 ## Phase 4 — Regression — Delivery Duration
 Learning priority: Maximum

@@ -14,3 +14,7 @@ __pycache__/
 
 # Raw Olist data (public dataset, ~120 MB, download again from Kaggle). Remove this line to track it.
 data/raw/*.csv
+
+# Derived Phase 3 tables (regenerable with: python -m src.features.dataset)
+data/processed/
+*.egg-info/

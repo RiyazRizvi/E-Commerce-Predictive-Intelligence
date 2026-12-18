@@ -378,3 +378,54 @@ Status: Profiled. Reference data only; no ML target.
 ## 11. Safe Join Pattern
 
 Naive chaining orders x items x payments x reviews yields 119,143 rows for 99,441 orders; **12,947 orders** are multiplied. The rule is: aggregate each child to one row per order (`items_agg`, `payments_agg`, `reviews_agg`), then LEFT JOIN on `order_id`. The notebook's `order_level` table keeps exactly 99,441 rows. This table is exploratory only; it is not a finalized feature pipeline.
+
+---
+
+## 12. Phase 3 Derived Tables (`data/processed/`, regenerable, git-ignored)
+
+Built by `python -m src.features.dataset` from the raw CSVs (never modified); `phase3_facts.json` is written by `notebooks/03_feature_engineering.ipynb` only. All order-level files have **99,441 rows, one per `order_id`**, in the same order, and are kept separate on purpose: inputs never share a file with targets or evaluation metadata. Definitions and evidence: `docs/PHASE_3_FINDINGS.md`; the machine-readable registry is `feature_schema.json`.
+
+| File | Rows x columns | Content |
+|---|---|---|
+| `order_features.parquet` | 99,441 x 52 | `order_id` + the 51 registered model inputs only (no target, outcome, review or identifier column) |
+| `order_targets.parquet` | 99,441 x 10 | `order_id` + targets, NaN outside the target's population (below) |
+| `order_meta.parquet` | 99,441 x 35 | window, times, populations, exclusion reasons, label-observation times, fold memberships (evaluation metadata; never inputs) |
+| `order_outcomes.parquet` | 99,441 x 15 | retrospective delivery/review fields and data-quality flags |
+| `seller_profiles_snapshot_2018-03-01.parquet` | 2,072 sellers | profile at the fit snapshot |
+| `seller_profiles_snapshot_2018-06-01.parquet` | 2,559 sellers | profile at the end of development |
+| `seller_profiles_later_window_2018-03-01_to_2018-06-01.parquet` | 1,581 sellers | profile of the later window (stability assessment) |
+| `split_definition.json`, `feature_schema.json`, `phase3_facts.json` | - | split rules, feature registry, numbers recorded by the notebook |
+
+### Targets (`order_targets.parquet`)
+
+| Column | Definition | Population |
+|---|---|---|
+| `target_days` | delivery timestamp minus purchase timestamp, fractional days | delivery population (96,395 orders; 77,826 development) |
+| `target_days_from_approval` | delivery minus approval, days (comparison only) | same |
+| `target_late` | 1 if `date(delivered) > date(promised)` (calendar dates), else 0 | same |
+| `target_poor_review` | 1 if the latest review's score <= 2 (ties by `review_id`) | delivery population with a review (early stage; 95,751 orders; 77,264 development). Also used, restricted to `pop_dissat_post_delivery`, for the post-delivery stage |
+| `target_poor_review_any` | same rule | alternative population `pop_dissat_any_status` (approved, with items, with a review, any status; 97,903 orders) |
+| `alt_score_eq1`, `alt_score_le3`, `alt_first_review_le2`, `alt_min_score_le2` | sensitivity definitions | early population |
+
+### Populations and metadata (`order_meta.parquet`)
+
+`split` (`development` purchase < 2018-06-01; `reserved_test` 2018-06-01..2018-08-31; `immature_tail` after), `purchase_ts`, `approved_at`, `order_status`, `promise_regime` (`short_promise` before 2018-05-23, `long_promise` from it; evaluation reporting only), `pop_delivery_duration`, `pop_late_delivery`, `pop_dissat_early`, `pop_dissat_post_delivery`, `pop_dissat_any_status`, `exclusion_reason_delivery`, `exclusion_reason_dissat` (empty if included), `obs_time_delivery`, `obs_time_review` (when the label is observed), and fold columns `<use_case>__fold1` .. `fold5` (`train`, `validation` or empty).
+
+### Feature groups (`order_features.parquet`; stage = when the value is known)
+
+| Group | Columns | Notes |
+|---|---|---|
+| Order composition (purchase) | `price_total`, `freight_total`, `freight_to_price`, `n_items`, `n_products`, `n_categories`, `n_sellers`, `multi_seller`, `weight_total_g`, `weight_max_g`, `volume_total_cm3`, `longest_side_max_cm`, `weight_incomplete`, `category_primary`, `photos_mean`, `desc_len_mean`, `shipping_limit_days` | items aggregated per order before joining; 0 g weight treated as missing; `unknown` category kept; `n_sellers`/`multi_seller` are `caution`, last three are `optional` |
+| Payment (approval) | `payment_type_first`, `max_installments`, `uses_voucher`, `n_payments` | legal if predicting at approval (D-03) |
+| Geography (purchase) | `customer_state`, `seller_state_primary`, `same_state`, `distance_primary_km`, `distance_max_km`, `distance_missing`, `customer_coord_missing`, `seller_coord_missing_primary`, `customer_lat/lng`, `seller_lat_primary`, `seller_lng_primary` | haversine between median prefix centroids (D-17); coordinate-missing flags are scoped to orders with items |
+| Time | `purchase_weekday` (Mon..Sun), `purchase_hour`, `approval_lag_h` (approval stage), `promised_days` (`regime`, off by default) | no raw month or time index (D-25) |
+| Point-in-time history (as of the purchase timestamp) | `hist_seller_mean_days`, `hist_seller_late_rate`, `hist_seller_low_rate`, `hist_seller_n_prior`, `hist_seller_orders_placed`, `hist_seller_delivery_missing`, `hist_seller_review_missing`, `hist_seller_mean_days_max`, `hist_seller_late_rate_max`, `sys_trailing_late_rate`, `sys_trailing_log_days`, `sys_missing`, `state_trailing_late_rate`, `state_missing` | strictly earlier observed outcomes; NaN below the minimum history (5 seller outcomes; 50 system / 30 state deliveries) plus flag; no learned statistic stored |
+| Delivery stage (not in this file) | `delivered_days`, `delivered_days_late`, `delivered_late`, `delivered_transit_days` | built from `order_outcomes` only for the post-delivery dissatisfaction formulation |
+
+### Outcomes and flags (`order_outcomes.parquet`)
+
+`delivered_ok`, `days_purchase_to_delivery`, `days_approval_to_delivery`, `days_late` (calendar days, negative = early), `handoff_h`, `transit_days`, `score_latest`, `n_reviews`, and flags `flag_no_approval`, `flag_carrier_before_approval`, `flag_delivery_before_carrier`, `flag_delivery_before_approval`, `flag_delivery_not_after_purchase`, `flag_review_before_delivery`. Flagged records are kept; only `no_approval` and `delivery_before_approval` change eligibility (documented in the exclusion reasons).
+
+### Seller profile columns
+
+`seller_id`, `seller_state`, `orders`, `items`, `revenue`, `avg_price`, `avg_freight`, `freight_share`, `n_products`, `n_categories`, `top_category_share`, `n_customer_states`, `cross_state_share`, `median_distance_km`, `first_order`, `last_order`, `active_days`, `delivered_orders`, `mean_days`, `median_days`, `late_rate`, `mean_score`, `low_score_rate`, `reviewed_orders`, `late_handoff_share`, `window_start`, `snapshot`. Outcome columns use only single-seller delivered orders delivered before the snapshot and reviews answered before it.
