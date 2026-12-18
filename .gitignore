@@ -1,0 +1,16 @@
+# Python environment and caches
+.venv/
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+.pytest_cache/
+
+# OS / editor
+.DS_Store
+.vscode/
+
+# Secrets
+.env
+
+# Raw Olist data (public dataset, ~120 MB, download again from Kaggle). Remove this line to track it.
+data/raw/*.csv
