@@ -63,3 +63,26 @@ def test_fold_indices_helper(frames, tables):
 
 def test_default_folds_end_before_the_test_window():
     assert all(f.val_end <= TEST_START for f in make_folds())
+
+
+@pytest.mark.parametrize("use_case", list(POPULATION_COLUMN))
+def test_final_train_applies_label_maturity_at_the_reserved_window(frames, tables, use_case):
+    from src.preprocessing.splits import final_train_membership, final_train_counts
+    from src.data.loading import TEST_START
+    m = frames["meta"]
+    pop, obs = POPULATION_COLUMN[use_case], OBSERVATION_COLUMN[use_case]
+    role = m[f"{use_case}__final_train"]
+    assert role.eq(final_train_membership(m, pop, obs)).all() and set(role.unique()) <= {"train", ""}
+    tr = m[role == "train"]
+    assert (tr["split"] == "development").all() and tr[pop].all()
+    assert (tr["purchase_ts"] < TEST_START).all() and (tr[obs] < TEST_START).all()        # purchase AND label before the cut-off
+    c = final_train_counts(m, pop, obs)
+    assert c["final_train_rows"] + c["left_out_label_not_yet_observed"] == c["development_rows"] and c["left_out_label_not_yet_observed"] > 0
+    left_out = m[(m["split"] == "development") & m[pop] & (role != "train")]
+    assert (left_out[obs] >= TEST_START).all()                        # the only reason a development row is left out
+
+
+def test_final_train_never_contains_reserved_or_immature_rows(frames):
+    m = frames["meta"]
+    for uc in POPULATION_COLUMN:
+        assert not m.loc[m["split"] != "development", f"{uc}__final_train"].eq("train").any()

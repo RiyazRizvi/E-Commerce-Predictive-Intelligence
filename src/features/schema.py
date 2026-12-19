@@ -2,7 +2,8 @@
 
 Every column of the feature table is registered here with its kind, the stage at which it becomes known and a status:
   default   in the default candidate set
-  regime    depends on a regime that changed (promised window, D-26): off by default, owner decision needed
+  regime    EXCLUDED until its availability at prediction time is established (promised window, D-26/D-38): never in any
+            default or reduced configuration; only an explicit statuses=(..., "regime") request can include it
   caution   known unresolved issue (n_sellers paradox, D-18): off by default
   optional  available for experiments but off by default (redundant, weak, or unverified timing)
 The model-input lists below are built from this registry; tests assert that no target / outcome / identifier is in them.
@@ -41,7 +42,7 @@ FEATURES: list[Feature] = [
     Feature("photos_mean", "numeric", "purchase", "optional", note="catalogue snapshot; timing unverified"),
     Feature("desc_len_mean", "numeric", "purchase", "optional", note="catalogue snapshot; timing unverified"),
     Feature("shipping_limit_days", "numeric", "purchase", "optional", note="seller shipping deadline minus purchase; timing assumed"),
-    # ---- payment (known when the order is approved) -----------------------------------------------------
+    # ---- payment (recorded at approval; NOT inputs at order placement, D-43) -----------------------------------
     Feature("payment_type_first", "categorical", "approval", note="first payment method"),
     Feature("max_installments", "numeric", "approval", log1p=True),
     Feature("uses_voucher", "binary", "approval"),
@@ -62,8 +63,8 @@ FEATURES: list[Feature] = [
     # ---- time --------------------------------------------------------------------------------------------
     Feature("purchase_weekday", "categorical", "purchase", note="Mon..Sun; weak effect (Phase 2)"),
     Feature("purchase_hour", "numeric", "purchase", note="0..23; weak effect (Phase 2)"),
-    Feature("approval_lag_h", "numeric", "approval", log1p=True, note="approval minus purchase; legal only if predicting at approval (D-03)"),
-    Feature("promised_days", "numeric", "purchase", "regime", note="promised window; changed around 2018-05-23 (D-26); availability to confirm"),
+    Feature("approval_lag_h", "numeric", "approval", log1p=True, note="approval minus purchase; NOT known at order placement (D-43), approval-time alternative only"),
+    Feature("promised_days", "numeric", "purchase", "regime", note="EXCLUDED until its availability at order placement is established (D-26, D-44); also changed around 2018-05-23"),
     # ---- point-in-time history (as of the PURCHASE timestamp; strictly earlier observed outcomes) --------
     Feature("hist_seller_mean_days", "numeric", "history", log1p=True, note="mean delivery days of the seller's earlier delivered single-seller orders"),
     Feature("hist_seller_late_rate", "numeric", "history", note="late rate of the seller's earlier delivered orders"),
@@ -93,6 +94,10 @@ DELIVERY_STAGE_FEATURES: list[Feature] = [
 DELIVERY_STAGE_SOURCE = {"delivered_days": "days_purchase_to_delivery", "delivered_days_late": "days_late",
                          "delivered_transit_days": "transit_days"}   # delivered_late is derived from days_late > 0
 
+# Modelling formulations. Business use cases: (1) delivery duration, (2) late delivery, (3) dissatisfaction, (4) seller
+# segmentation (unsupervised, built from seller_profile.py), plus optional anomaly detection (D-08). Dissatisfaction has two
+# formulations: "dissatisfaction_early" (predicted at order placement, the approved one) and the NON-DEFAULT alternative
+# "dissatisfaction_post_delivery" (predicted at delivery, may read four delivery-stage fields; D-30).
 USE_CASES = ("delivery_duration", "late_delivery", "dissatisfaction_early", "dissatisfaction_post_delivery")
 POPULATION_COLUMN = {"delivery_duration": "pop_delivery_duration", "late_delivery": "pop_late_delivery",
                      "dissatisfaction_early": "pop_dissat_early", "dissatisfaction_post_delivery": "pop_dissat_post_delivery"}
@@ -104,7 +109,7 @@ OBSERVATION_COLUMN = {"delivery_duration": "obs_time_delivery", "late_delivery":
 # ------------------------------------------------------------------------- columns that must never be model inputs
 IDENTIFIER_COLUMNS = ["order_id", "customer_id", "customer_unique_id", "primary_seller_id",
                       "customer_zip_code_prefix", "seller_zip_code_prefix"]
-TARGET_COLUMNS = ["target_days", "target_days_from_approval", "target_late", "target_poor_review", "target_poor_review_any",
+TARGET_COLUMNS = ["target_days", "target_days_from_approval", "target_late", "target_poor_review", "target_poor_review_delivered_only",
                   "alt_score_eq1", "alt_score_le3", "alt_first_review_le2", "alt_min_score_le2"]
 RETROSPECTIVE_COLUMNS = [
     "order_status", "order_delivered_carrier_date", "order_delivered_customer_date", "days_purchase_to_delivery",
@@ -116,20 +121,20 @@ RETROSPECTIVE_COLUMNS = [
 PROHIBITED_INPUTS = set(IDENTIFIER_COLUMNS) | set(TARGET_COLUMNS) | set(RETROSPECTIVE_COLUMNS)
 
 
-PREDICTION_TIMES = ("approval", "purchase")
+PREDICTION_TIMES = ("purchase", "approval")     # "purchase" = order placement, the approved default (D-43); "approval" = non-default alternative
 
 
-def allowed_stages(use_case: str, prediction_time: str = "approval") -> set[str]:
-    """Stages whose information exists at the prediction time. Default 'approval' = working boundary D-03 (PROPOSED);
-    'purchase' drops the approval-stage inputs (approval lag and payment fields). History features are cut at the
-    purchase timestamp, so they are legal under both."""
+def allowed_stages(use_case: str, prediction_time: str = "purchase") -> set[str]:
+    """Stages whose information exists at the prediction time. Default 'purchase' = order placement (D-43, approved):
+    approval-stage inputs (approval lag and payment fields) are NOT available. 'approval' is a non-default alternative
+    that adds them back. History features are cut at the purchase timestamp, so they are legal under both."""
     if prediction_time not in PREDICTION_TIMES:
         raise ValueError(f"prediction_time must be one of {PREDICTION_TIMES}")
     base = {"purchase", "history"} | ({"approval"} if prediction_time == "approval" else set())
     return base | {"delivery"} if use_case == "dissatisfaction_post_delivery" else base
 
 
-def input_features(use_case: str, statuses: tuple[str, ...] = ("default",), prediction_time: str = "approval") -> list[Feature]:
+def input_features(use_case: str, statuses: tuple[str, ...] = ("default",), prediction_time: str = "purchase") -> list[Feature]:
     """Registered inputs for a use case, filtered by status (e.g. statuses=('default','regime') adds promised_days)."""
     if use_case not in USE_CASES:
         raise KeyError(f"unknown use case {use_case!r}; choose from {USE_CASES}")
@@ -138,7 +143,7 @@ def input_features(use_case: str, statuses: tuple[str, ...] = ("default",), pred
     return [f for f in pool if f.stage in stages and f.status in statuses]
 
 
-def input_columns(use_case: str, statuses: tuple[str, ...] = ("default",), prediction_time: str = "approval") -> dict[str, list[str]]:
+def input_columns(use_case: str, statuses: tuple[str, ...] = ("default",), prediction_time: str = "purchase") -> dict[str, list[str]]:
     """Column lists grouped by kind for the preprocessing factories: numeric, log (subset of numeric), categorical, binary."""
     feats = input_features(use_case, statuses, prediction_time)
     return {
@@ -149,7 +154,7 @@ def input_columns(use_case: str, statuses: tuple[str, ...] = ("default",), predi
     }
 
 
-def all_input_names(use_case: str, statuses: tuple[str, ...] = ("default",), prediction_time: str = "approval") -> list[str]:
+def all_input_names(use_case: str, statuses: tuple[str, ...] = ("default",), prediction_time: str = "purchase") -> list[str]:
     c = input_columns(use_case, statuses, prediction_time)
     return c["numeric"] + c["categorical"] + c["binary"]
 
@@ -221,3 +226,19 @@ def linear_subset(cols: dict[str, list[str]], use_case: str = "delivery_duration
     """The default column lists with the proposed redundant members removed (for linear / distance models)."""
     drop = set(linear_redundant(use_case))
     return {k: [c for c in v if c not in drop] for k, v in cols.items()}
+
+
+FEATURE_CONFIGS = ("full", "reduced")
+
+
+def feature_config(use_case: str, config: str = "full", statuses: tuple[str, ...] = ("default",),
+                   prediction_time: str = "purchase") -> dict[str, list[str]]:
+    """Column lists grouped by kind for one use case and one configuration (D-45).
+
+    full     every default input (tree models, and the reference for the linear comparison)
+    reduced  the full set minus the VIF-redundant members (candidate for linear / distance-based models, PROPOSED)
+    """
+    if config not in FEATURE_CONFIGS:
+        raise ValueError(f"config must be one of {FEATURE_CONFIGS}")
+    cols = input_columns(use_case, statuses, prediction_time)
+    return cols if config == "full" else linear_subset(cols, use_case)

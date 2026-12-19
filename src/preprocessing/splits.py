@@ -55,6 +55,26 @@ def fold_membership(meta: pd.DataFrame, population_col: str, obs_col: str, fold:
     return role
 
 
+FINAL_TRAIN_NAME = "final_train"
+
+
+def final_train_fold() -> Fold:
+    """Pseudo-fold for the last fit before the reserved test window: validation window is empty, the training rule is the
+    fold rule with the reserved-window start as the cut-off (purchase AND label observation both before it)."""
+    return Fold(FINAL_TRAIN_NAME, TEST_START, TEST_START)
+
+
+def final_train_membership(meta: pd.DataFrame, population_col: str, obs_col: str) -> pd.Series:
+    """'train' / '' per row: development rows whose purchase AND label observation precede the reserved window (D-37).
+
+    Consequence (documented, not corrected): a row purchased shortly before the cut-off whose delivery completes after it is
+    left out, so slow deliveries are under-represented among the latest purchases of the final training set.
+    """
+    role = fold_membership(meta, population_col, obs_col, final_train_fold())
+    assert not (role == "validation").any()
+    return role
+
+
 def add_fold_columns(meta: pd.DataFrame, population_col: str, obs_col: str, folds: list[Fold]) -> pd.DataFrame:
     """Wide membership table: one column per fold for one use case."""
     return pd.DataFrame({f"{population_col}__{f.name}": fold_membership(meta, population_col, obs_col, f) for f in folds})
@@ -79,6 +99,13 @@ def window_counts(meta: pd.DataFrame, population_col: str) -> dict:
     return {s: int((p["split"] == s).sum()) for s in ["development", "reserved_test", "immature_tail"]}
 
 
+def final_train_counts(meta: pd.DataFrame, population_col: str, obs_col: str) -> dict:
+    """Development rows kept / left out of the final training set because their label is observed on or after the cut-off."""
+    dev = (meta["split"] == "development") & meta[population_col]
+    kept = final_train_membership(meta, population_col, obs_col) == "train"
+    return {"development_rows": int(dev.sum()), "final_train_rows": int(kept.sum()), "left_out_label_not_yet_observed": int((dev & ~kept).sum())}
+
+
 def split_definition(folds: list[Fold]) -> dict:
     """Reusable, JSON-serialisable description of the split rules."""
     return {
@@ -87,7 +114,9 @@ def split_definition(folds: list[Fold]) -> dict:
         "folds": [{"name": f.name, "val_start": str(f.val_start.date()), "val_end_exclusive": str(f.val_end.date())} for f in folds],
         "train_rule": "purchase < val_start AND label observed < val_start (label maturity)",
         "validation_rule": "val_start <= purchase < val_end",
+        "final_train_rule": "development AND purchase < 2018-06-01 AND label observed < 2018-06-01 (same rule, cut-off = reserved-window start)",
         "observation_time": {"delivery_duration": "order_delivered_customer_date", "late_delivery": "order_delivered_customer_date",
-                             "dissatisfaction": "review_answer_timestamp"},
+                             "dissatisfaction_early": "review_answer_timestamp", "dissatisfaction_post_delivery": "review_answer_timestamp"},
+        "prediction_time": "order placement (purchase timestamp)",
         "test_policy": "never used for fitting, feature selection, tuning or evaluation in Phase 3",
     }

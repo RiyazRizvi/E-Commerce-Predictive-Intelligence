@@ -1,7 +1,8 @@
 """Target definitions and modelling populations for the four core use cases (Task 1).
 
-Working prediction boundary: order approval (D-03, PROPOSED). Targets are measured from PURCHASE (D-01) so that the
-approval-time population does not change the target definition.
+Prediction time = order placement (the purchase timestamp; D-43). Targets are measured from PURCHASE (D-01), so every
+population is defined by what is known and later observed relative to the purchase, never by the approval step.
+The approval timestamp survives only as data-quality flags and the comparison target `target_days_from_approval`.
 
 Nothing here imputes a target: an order without an observed outcome gets NaN and a documented exclusion reason.
 """
@@ -56,8 +57,6 @@ def build_targets_and_populations(o: pd.DataFrame, outcomes: pd.DataFrame | None
     steps = [
         ("all orders", pd.Series(True, index=o.index)),
         ("status delivered with a customer delivery timestamp", r["delivered_ok"]),
-        ("... with an approval timestamp (prediction boundary exists)", ~r["flag_no_approval"]),
-        ("... delivery not before approval (outcome unobserved at the boundary)", ~r["flag_delivery_before_approval"]),
         ("... with at least one item (features can be built)", o["has_items"]),
         ("... delivery after purchase (positive duration)", ~r["flag_delivery_not_after_purchase"]),
     ]
@@ -68,33 +67,39 @@ def build_targets_and_populations(o: pd.DataFrame, outcomes: pd.DataFrame | None
         rows.append({"rule": name, **{s: int(keep[split == s].sum()) for s in ["development", "reserved_test", "immature_tail"]},
                      "total": int(keep.sum())})
     pop_delivery = keep.copy()
+    # memo rows: what the superseded approval-boundary rule (D-27, replaced by D-43) would have additionally removed
+    for name, cond in [("MEMO: of these, without an approval timestamp (kept; flagged)", r["flag_no_approval"]),
+                       ("MEMO: of these, delivered before the recorded approval (kept; flagged)", r["flag_delivery_before_approval"].fillna(False))]:
+        rows.append({"rule": name, **{s: int((pop_delivery & cond)[split == s].sum()) for s in ["development", "reserved_test", "immature_tail"]},
+                     "total": int((pop_delivery & cond).sum())})
 
     # reasons, in rule order, for orders outside the delivery population (never relabelled as on-time / zero)
     reason = pd.Series("", index=o.index, dtype=object)
     status = o["order_status"]
     reason[~r["delivered_ok"] & (status != "delivered")] = "not_delivered:" + status[~r["delivered_ok"] & (status != "delivered")]
     reason[~r["delivered_ok"] & (status == "delivered")] = "delivered_status_without_timestamp"
-    reason[(reason == "") & r["flag_no_approval"]] = "no_approval_timestamp"
-    reason[(reason == "") & r["flag_delivery_before_approval"].fillna(False)] = "delivery_before_approval"
     reason[(reason == "") & ~o["has_items"]] = "no_items"
     reason[(reason == "") & r["flag_delivery_not_after_purchase"].fillna(False)] = "non_positive_duration"
     reason[pop_delivery] = ""
 
     # ------------------------------------------------------------------ dissatisfaction populations
+    # PRIMARY (dissatisfaction_early, D-43/D-46): every order, whatever its status, that has items (features exist) and a review
+    # whose latest answer was recorded AFTER the prediction time (the purchase). Missing reviews are unlabeled, never satisfied.
     has_review = o["score_latest"].notna()
-    pop_diss_early = pop_delivery & has_review
+    recorded_after = o["review_answer_timestamp"] > o["order_purchase_timestamp"]
+    pop_diss_early = has_review & o["has_items"] & recorded_after.fillna(False)
+    # DELIVERED-ONLY sensitivity population (the pre-D-43 definition) and the non-default POST-DELIVERY formulation
+    pop_diss_delivered_only = pop_diss_early & pop_delivery
     answered_after_delivery = o["review_answer_timestamp"] >= o["order_delivered_customer_date"]
-    pop_diss_post = pop_diss_early & answered_after_delivery.fillna(False)
-    # ALTERNATIVE (off by default, D-23 sub-question): at approval time delivery is not yet known, so a deployed early-stage
-    # model would also score orders that are later canceled / unavailable / stuck. This population keeps them.
-    pop_diss_any = (~r["flag_no_approval"]) & o["has_items"] & has_review
+    pop_diss_post = pop_diss_delivered_only & answered_after_delivery.fillna(False)
     diss_reason = pd.Series("", index=o.index, dtype=object)
-    diss_reason[~pop_delivery] = "outside_delivery_population"
-    diss_reason[pop_delivery & ~has_review] = "no_review"
-    diss_reason[pop_diss_early & ~pop_diss_post] = "early_stage_only:review_answered_before_delivery"
-    for name, cond in [("... delivery population with a review (dissatisfaction, early stage)", pop_diss_early),
-                       ("... review answered at/after delivery (dissatisfaction, post-delivery stage)", pop_diss_post),
-                       ("ALTERNATIVE: approved, with items and a review, any delivery status (not a use case yet)", pop_diss_any)]:
+    diss_reason[~has_review] = "no_review"
+    diss_reason[has_review & ~o["has_items"]] = "no_items"
+    diss_reason[has_review & o["has_items"] & ~recorded_after.fillna(False)] = "review_not_after_purchase"
+    diss_reason[pop_diss_early] = ""
+    for name, cond in [("dissatisfaction (primary): has items, has a review, latest review answered after purchase, ANY status", pop_diss_early),
+                       ("... of which delivered (sensitivity: pre-D-43 delivered-only population)", pop_diss_delivered_only),
+                       ("... of which review answered at/after delivery (NON-DEFAULT post-delivery formulation)", pop_diss_post)]:
         rows.append({"rule": name, **{s: int(cond[split == s].sum()) for s in ["development", "reserved_test", "immature_tail"]},
                      "total": int(cond.sum())})
     attrition = pd.DataFrame(rows)
@@ -107,7 +112,7 @@ def build_targets_and_populations(o: pd.DataFrame, outcomes: pd.DataFrame | None
     score = o["score_latest"]
     t["target_poor_review"] = (score <= POOR_SCORE_MAX).astype(float).where(pop_diss_early)
     # alternative definitions, kept for sensitivity analysis only (not the working target)
-    t["target_poor_review_any"] = (score <= POOR_SCORE_MAX).astype(float).where(pop_diss_any)       # alternative population
+    t["target_poor_review_delivered_only"] = (score <= POOR_SCORE_MAX).astype(float).where(pop_diss_delivered_only)   # sensitivity population
     t["alt_score_eq1"] = (score == 1).astype(float).where(pop_diss_early)
     t["alt_score_le3"] = (score <= 3).astype(float).where(pop_diss_early)
     t["alt_first_review_le2"] = (o["score_first"] <= POOR_SCORE_MAX).astype(float).where(pop_diss_early)
@@ -123,12 +128,13 @@ def build_targets_and_populations(o: pd.DataFrame, outcomes: pd.DataFrame | None
     m["pop_late_delivery"] = pop_delivery
     m["pop_dissat_early"] = pop_diss_early
     m["pop_dissat_post_delivery"] = pop_diss_post
-    m["pop_dissat_any_status"] = pop_diss_any
+    m["pop_dissat_delivered_only"] = pop_diss_delivered_only
     m["exclusion_reason_delivery"] = reason
     m["exclusion_reason_dissat"] = diss_reason
+    m["flag_review_not_after_purchase"] = (has_review & ~recorded_after.fillna(False)).values
     # when each label becomes observable (used for label maturity in the chronological folds)
     m["obs_time_delivery"] = o["order_delivered_customer_date"].where(pop_delivery)
-    m["obs_time_review"] = o["review_answer_timestamp"].where(pop_diss_early)
+    m["obs_time_review"] = o["review_answer_timestamp"].where(pop_diss_early)       # covers the post-delivery formulation too (nested)
     return t, m, attrition
 
 

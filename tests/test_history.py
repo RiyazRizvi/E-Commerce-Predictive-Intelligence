@@ -133,3 +133,22 @@ def test_frozen_history_ignores_all_outcomes_from_the_freeze_date_even_for_later
     o2.loc[o2["review_answer_timestamp"] >= cut, "score_latest"] = 1
     changed = build_history_features(o2, items, out2, cfg)
     pd.testing.assert_frame_equal(base.fillna(-9), changed.fillna(-9))                   # ALL rows, test window included
+
+
+def test_test_window_replay_uses_only_outcomes_observed_before_each_prediction(tables):
+    """Reserved-window rows (replayed with the same deterministic lookup, nothing refitted) see no outcome that is
+    observed on/after their own purchase: corrupting every outcome observed from 2018-07-15 leaves earlier rows unchanged."""
+    o, items, out = tables["orders"], tables["items"], tables["outcomes"]
+    base = build_history_features(o, items, out, tables["history_cfg"])
+    cut = pd.Timestamp("2018-07-15")
+    o2, out2 = o.copy(), out.copy()
+    late_obs = (o2["order_delivered_customer_date"] >= cut).to_numpy()
+    out2.loc[late_obs, "days_purchase_to_delivery"] *= 3
+    out2.loc[late_obs, "days_late"] = 99
+    o2.loc[o2["review_answer_timestamp"] >= cut, "score_latest"] = 1
+    changed = build_history_features(o2, items, out2, tables["history_cfg"])
+    reserved_before = ((o["split"] == "reserved_test") & (o["order_purchase_timestamp"] < cut)).to_numpy()
+    assert reserved_before.sum() > 5000
+    pd.testing.assert_frame_equal(base[reserved_before].fillna(-9), changed[reserved_before].fillna(-9))
+    reserved_after = ((o["split"] == "reserved_test") & (o["order_purchase_timestamp"] >= cut)).to_numpy()
+    assert not base[reserved_after].fillna(-9).equals(changed[reserved_after].fillna(-9))

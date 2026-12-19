@@ -16,6 +16,7 @@ PROFILE_FEATURES = ["orders", "active_days", "revenue", "avg_price", "avg_freigh
                     "n_categories", "top_category_share", "n_customer_states", "cross_state_share", "median_distance_km",
                     "mean_days", "late_rate", "mean_score", "low_score_rate", "late_handoff_share"]
 THRESHOLDS = (5, 10, 20, 30, 50, 100)
+SEGMENTATION_MIN_DELIVERED = 30      # D-47 (initial threshold): historical delivered SINGLE-SELLER orders needed to segment a seller
 FIT_SNAPSHOT = pd.Timestamp("2018-03-01")        # profiles used for a later clustering fit
 LATER_SNAPSHOT = pd.Timestamp("2018-06-01")      # end of development; later window for stability assessment
 
@@ -63,6 +64,7 @@ def build_seller_profiles(o: pd.DataFrame, items: pd.DataFrame, outcomes: pd.Dat
                                        reviewed_orders=("score", "count"), late_handoff_share=("handoff_after_limit", "mean"))
     prof = vol.join(perf, how="left")
     prof["delivered_orders"] = prof["delivered_orders"].fillna(0).astype(int)
+    prof["eligible_for_segmentation"] = prof["delivered_orders"] >= SEGMENTATION_MIN_DELIVERED
     prof["window_start"], prof["snapshot"] = window_start, snapshot
     return prof.reset_index()
 
@@ -80,7 +82,7 @@ def threshold_table(profiles: pd.DataFrame, thresholds=THRESHOLDS) -> pd.DataFra
     return pd.DataFrame(rows)
 
 
-def profile_stability(fit_profiles: pd.DataFrame, later_profiles: pd.DataFrame, *, fit_min: int = 30, later_min: int = 10,
+def profile_stability(fit_profiles: pd.DataFrame, later_profiles: pd.DataFrame, *, fit_min: int = SEGMENTATION_MIN_DELIVERED, later_min: int = 10,
                       features=("mean_days", "late_rate", "low_score_rate", "avg_price", "avg_freight", "median_distance_km",
                                 "cross_state_share", "freight_share", "top_category_share")) -> pd.DataFrame:
     """Spearman correlation of each profile feature between the fit snapshot and the later window (descriptive only)."""

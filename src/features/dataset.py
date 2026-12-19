@@ -24,7 +24,7 @@ from src.features.schema import (DELIVERY_STAGE_SOURCE, FEATURES, OBSERVATION_CO
                                  TARGET_COLUMN, USE_CASES, all_input_names, input_columns, schema_as_records)
 from src.features.seller_profile import FIT_SNAPSHOT, LATER_SNAPSHOT, build_seller_profiles
 from src.features.targets import build_targets_and_populations, derive_outcomes
-from src.preprocessing.splits import make_folds, split_counts, split_definition, fold_membership
+from src.preprocessing.splits import FINAL_TRAIN_NAME, final_train_membership, fold_membership, make_folds, split_counts, split_definition
 
 FEATURE_NAMES = [f.name for f in FEATURES]
 
@@ -48,6 +48,7 @@ def build_tables(raw: dict[str, pd.DataFrame] | None = None, history_cfg: Histor
     for uc in USE_CASES:
         for f in folds:
             meta[f"{uc}__{f.name}"] = fold_membership(meta, POPULATION_COLUMN[uc], OBSERVATION_COLUMN[uc], f)
+        meta[f"{uc}__{FINAL_TRAIN_NAME}"] = final_train_membership(meta, POPULATION_COLUMN[uc], OBSERVATION_COLUMN[uc])
 
     outcomes_df = outcomes.copy()
     profiles = {
@@ -83,7 +84,7 @@ def load_tables(in_dir: Path = PROCESSED_DIR) -> dict:
             "meta": pd.read_parquet(d / "order_meta.parquet"), "outcomes": pd.read_parquet(d / "order_outcomes.parquet")}
 
 
-def assemble_model_frame(use_case: str, t: dict, statuses: tuple[str, ...] = ("default",), prediction_time: str = "approval"):
+def assemble_model_frame(use_case: str, t: dict, statuses: tuple[str, ...] = ("default",), prediction_time: str = "purchase"):
     """Return (X, y, meta) for one use case: the use-case population only, aligned by order_id, inputs separate from targets.
 
     The post-delivery dissatisfaction formulation is the only one that may read delivery-stage fields; they are taken from
@@ -110,6 +111,31 @@ def assemble_model_frame(use_case: str, t: dict, statuses: tuple[str, ...] = ("d
     m = meta.loc[pop].copy()
     m.index = X.index
     return X, y, m
+
+
+def load_modelling_data(use_case: str = "delivery_duration", config: str = "full", *, include_reserved_test: bool = False,
+                        in_dir: Path = PROCESSED_DIR) -> dict:
+    """One call for a modelling notebook: inputs, target, metadata, column lists and the validation folds (nothing is fitted).
+
+    Returns a dict with
+      X, y, meta   the use-case population, DEVELOPMENT rows only unless include_reserved_test=True (reserved test rows are
+                   never needed for training, folds or tuning; ask for them only for the one final evaluation)
+      cols         column lists by kind for `config` ("full" or "reduced"), ready for make_preprocessor(kind, cols)
+      folds        list of (name, train_ids, validation_ids) from the saved chronological membership columns
+      final_train  order ids of the final training set (label maturity applied at the reserved-window start)
+    """
+    from src.features.schema import feature_config
+    t = load_tables(in_dir)
+    X, y, meta = assemble_model_frame(use_case, t)
+    if not include_reserved_test:
+        keep = (meta["split"] == "development").to_numpy()
+        X, y, meta = X[keep], y[keep], meta[keep]
+    cols = feature_config(use_case, config)
+    X = X[cols["numeric"] + cols["binary"] + cols["categorical"]]
+    names = sorted({c.split("__", 1)[1] for c in meta.columns if c.startswith(f"{use_case}__fold")})
+    folds = [(n, *fold_indices(meta, use_case, n)) for n in names]
+    final_train = meta.index[meta[f"{use_case}__{FINAL_TRAIN_NAME}"] == "train"]
+    return {"X": X, "y": y, "meta": meta, "cols": cols, "folds": folds, "final_train": final_train}
 
 
 def fold_indices(meta_uc: pd.DataFrame, use_case: str, fold_name: str):

@@ -51,9 +51,19 @@ def test_duration_targets_are_positive_fractional_days(tables):
 def test_populations_exclude_inconsistent_timestamps(tables):
     o, m, out = tables["orders"], tables["meta"], tables["outcomes"]
     p = m["pop_delivery_duration"]
-    assert (o.loc[p, "order_delivered_customer_date"] >= o.loc[p, "order_approved_at"]).all()
-    assert o.loc[p, "order_approved_at"].notna().all() and o.loc[p, "has_items"].all()
-    assert (m["pop_dissat_post_delivery"] <= m["pop_dissat_early"]).all()        # nested populations
+    # prediction time is the purchase: delivery must follow it, the approval step plays no role (flags only)
+    assert (o.loc[p, "order_delivered_customer_date"] > o.loc[p, "order_purchase_timestamp"]).all() and o.loc[p, "has_items"].all()
+    assert m.loc[p, "exclusion_reason_delivery"].eq("").all()
+    assert not m["exclusion_reason_delivery"].isin(["no_approval_timestamp", "delivery_before_approval"]).any()
+    assert (m["pop_dissat_post_delivery"] <= m["pop_dissat_delivered_only"]).all()        # nested populations
+    assert (m["pop_dissat_delivered_only"] <= m["pop_dissat_early"]).all()
+
+
+def test_orders_without_or_with_inconsistent_approval_stay_in_the_delivery_population(tables):
+    o, m, out = tables["orders"], tables["meta"], tables["outcomes"]
+    ok = out["delivered_ok"] & o["has_items"].to_numpy()
+    assert (m["pop_delivery_duration"][ok & out["flag_no_approval"]]).all() and (ok & out["flag_no_approval"]).sum() > 0
+    assert (m["pop_delivery_duration"][ok & out["flag_delivery_before_approval"].fillna(False)]).all()
 
 
 def test_poor_review_target_definition(tables):
@@ -70,6 +80,50 @@ def test_no_target_or_retrospective_column_is_a_model_input():
     for uc in USE_CASES:
         for statuses in [("default",), ("default", "optional", "regime", "caution")]:
             assert not set(all_input_names(uc, statuses)) & PROHIBITED_INPUTS
+
+
+def test_prediction_time_is_order_placement_by_default():
+    from src.features.schema import FEATURE_INDEX
+    for uc in USE_CASES:
+        for statuses in [("default",), ("default", "optional", "caution")]:
+            assert all(FEATURE_INDEX[n].stage != "approval" for n in all_input_names(uc, statuses) if n in FEATURE_INDEX)
+            assert not {"approval_lag_h", "payment_type_first", "max_installments", "uses_voucher"} & set(all_input_names(uc, statuses))
+
+
+def test_promised_days_is_in_no_default_or_reduced_configuration():
+    from src.features.schema import feature_config
+    for uc in USE_CASES:
+        for config in ("full", "reduced"):
+            assert "promised_days" not in sum(feature_config(uc, config).values(), [])
+            assert "promised_days" not in sum(feature_config(uc, config, ("default", "optional", "caution")).values(), [])
+    assert "promised_days" in all_input_names("late_delivery", ("default", "regime"))     # only an explicit opt-in adds it
+
+
+def test_reduced_config_is_a_strict_subset_of_full_and_matches_linear_subset():
+    from src.features.schema import feature_config
+    for uc in USE_CASES:
+        full, red = feature_config(uc, "full"), feature_config(uc, "reduced")
+        assert set(sum(red.values(), [])) < set(sum(full.values(), []))
+        assert red == linear_subset(full, uc)
+    with pytest.raises(ValueError):
+        feature_config("delivery_duration", "tiny")
+
+
+def test_dissatisfaction_includes_undelivered_orders_with_a_review_after_purchase(tables):
+    o, m, t = tables["orders"], tables["meta"], tables["targets"]
+    p = m["pop_dissat_early"]
+    nd = (o["order_status"] != "delivered").to_numpy()
+    assert (p & nd).sum() > 2000 and {"canceled", "unavailable"} <= set(o.loc[p & nd, "order_status"])
+    assert (o.loc[p, "review_answer_timestamp"] > o.loc[p, "order_purchase_timestamp"]).all() and o.loc[p, "has_items"].all()
+    assert t.loc[p, "target_poor_review"].notna().all()
+
+
+def test_reviews_not_after_purchase_are_excluded_and_missing_reviews_are_not_satisfied(tables):
+    o, m, t = tables["orders"], tables["meta"], tables["targets"]
+    bad = o["score_latest"].notna() & (o["review_answer_timestamp"] <= o["order_purchase_timestamp"]) & o["has_items"]
+    assert bad.sum() == 5 and not m.loc[bad, "pop_dissat_early"].any() and m.loc[bad, "exclusion_reason_dissat"].eq("review_not_after_purchase").all()
+    none = o["score_latest"].isna()
+    assert t.loc[none, "target_poor_review"].isna().all() and m.loc[none, "exclusion_reason_dissat"].eq("no_review").all()
 
 
 def test_model_frames_separate_inputs_from_targets(frames):
@@ -103,11 +157,11 @@ def test_linear_subset_only_removes_declared_columns():
     assert "hist_seller_review_missing" in sum(post.values(), [])
 
 
-def test_purchase_time_prediction_drops_approval_stage_inputs():
+def test_approval_time_alternative_adds_the_four_approval_stage_inputs():
     from src.features.schema import FEATURE_INDEX
     for uc in USE_CASES:
-        at_approval = set(all_input_names(uc))
-        at_purchase = set(all_input_names(uc, prediction_time="purchase"))
+        at_approval = set(all_input_names(uc, prediction_time="approval"))
+        at_purchase = set(all_input_names(uc))
         assert at_purchase < at_approval
         assert {"approval_lag_h", "payment_type_first", "max_installments", "uses_voucher"} == at_approval - at_purchase
         assert all(FEATURE_INDEX[n].stage != "approval" for n in at_purchase if n in FEATURE_INDEX)
@@ -115,11 +169,8 @@ def test_purchase_time_prediction_drops_approval_stage_inputs():
         all_input_names("late_delivery", prediction_time="delivery")
 
 
-def test_alternative_any_status_population_is_a_superset_with_its_own_target(tables):
-    m, t, o = tables["meta"], tables["targets"], tables["orders"]
-    assert (m["pop_dissat_early"] <= m["pop_dissat_any_status"]).all()            # nested: early-stage population is inside it
-    extra = m["pop_dissat_any_status"] & ~m["pop_dissat_early"]
-    assert extra.sum() > 2000 and (o.loc[extra, "order_status"] != "delivered").mean() > 0.9
-    assert t.loc[m["pop_dissat_any_status"], "target_poor_review_any"].notna().all()
-    assert t.loc[~m["pop_dissat_any_status"], "target_poor_review_any"].isna().all()
-    assert "target_poor_review_any" not in all_input_names("dissatisfaction_early", ("default", "optional", "regime", "caution"))
+def test_delivered_only_dissatisfaction_is_a_sensitivity_population_with_its_own_target(tables):
+    m, t = tables["meta"], tables["targets"]
+    assert t.loc[m["pop_dissat_delivered_only"], "target_poor_review_delivered_only"].notna().all()
+    assert t.loc[~m["pop_dissat_delivered_only"], "target_poor_review_delivered_only"].isna().all()
+    assert "target_poor_review_delivered_only" not in all_input_names("dissatisfaction_early", ("default", "optional", "regime", "caution"))
