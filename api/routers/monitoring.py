@@ -7,6 +7,7 @@ from api.serialize import SafeRouter
 from api.errors import ApiNotFound
 from api.state import AppState
 from src.monitoring.config import MonitoringConfig
+from src.monitoring.regrade import regrade_report
 from src.monitoring.replay import run_replay
 
 router = SafeRouter(prefix="/api/v1/monitoring", tags=["monitoring"])
@@ -17,8 +18,11 @@ def _report(st: AppState, cfg: MonitoringConfig) -> dict:
     if key not in st.monitoring_cache:
         if len(st.monitoring_cache) > 16:
             st.monitoring_cache.clear()
-        r = run_replay(frame=st.replay_frame, predictor=st.predictor, cfg=cfg)
-        r["source"] = "computed from the development window by src.monitoring (historical replay, in-sample for the models; not real-time)"
+        if st.monitoring_base is not None:          # snapshot mode: re-grade the precomputed statistics (thresholds change labels only)
+            r = regrade_report(st.monitoring_base, cfg)
+        else:
+            r = run_replay(frame=st.replay_frame, predictor=st.predictor, cfg=cfg)
+            r["source"] = "computed from the development window by src.monitoring (historical replay, in-sample for the models; not real-time)"
         st.monitoring_cache[key] = r
     return st.monitoring_cache[key]
 

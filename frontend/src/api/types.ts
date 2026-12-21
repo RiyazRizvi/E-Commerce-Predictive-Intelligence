@@ -1,9 +1,11 @@
-export interface Limitation { id: string; scope: string; severity: "critical" | "warning" | "info"; title: string; text: string; source: string }
+export interface Limitation { id: string; scope: string; severity: "critical" | "warning" | "info"; title: string; text: string; hint?: string; source: string }
 export interface Meta {
   project: string; dataset: string; mode: string; statement: string; limitations: Limitation[];
   models: { model_id: string; production_ready: boolean; status: string; version: string }[]; all_experimental: boolean;
   artifact_integrity: Record<string, boolean>;
-  scope: { development_orders_with_items: number; example_window: string; reserved_test_window: string; seller_snapshots: Record<string, string>; history_horizon: string };
+  tools: { model_id: string; title: string; description: string; icon: string; kind: string }[]; feature_labels: Record<string, string>; seller_labels: Record<string, string>;
+  change_labels: Record<string, string>; feature_groups: Record<string, string>;
+  scope: { development_orders_with_items: number; example_window: string; reserved_test_window: string; seller_snapshots: Record<string, string>; history_horizon: string; seller_min_delivered_orders: number };
 }
 export interface ModelSummary {
   model_id: string; name: string | null; task_type: string; project_version: string; status: string; production_ready: boolean; approved_for_operational_decisions: boolean;
@@ -56,8 +58,9 @@ export interface ModelMonitor {
   alert_rate?: { threshold: number; reference: number; current: number; absolute_change: number; relative_change: number | null; status: string };
   mean_shift_days?: { shift: number; status: string }; negative_predictions?: { reference: number; current: number; handling: string };
 }
+export interface WindowInfo { label: string; start: string; end_exclusive: string; orders: number; scorable_orders_with_items: number }
 export interface MonitoringReport {
-  schema_version: string; mode: string; source: string; windows: any; config: Record<string, number>;
+  schema_version: string; mode: string; source: string; windows: { reference: WindowInfo; current: WindowInfo }; config: Record<string, number>;
   summary: { overall_status: string; feature_status_counts: Record<string, number>; n_features: number; top_psi: { feature: string; psi: number; ks_statistic: number | null; status: string }[]; prediction_status: Record<string, string> };
   features: FeatureDrift[]; predictions: ModelMonitor[]; performance: { status: string; reason: string };
   model_limitations: Record<string, { production_ready: boolean; model_version: string; limitations: string[] }>; interpretation: string[];

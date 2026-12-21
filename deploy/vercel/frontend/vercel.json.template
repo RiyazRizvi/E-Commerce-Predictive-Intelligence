@@ -1,0 +1,9 @@
+{
+  "rewrites": [
+    { "source": "/api/:path*", "destination": "https://__BACKEND_HOST__/api/:path*" },
+    { "source": "/health", "destination": "https://__BACKEND_HOST__/health" },
+    { "source": "/ready", "destination": "https://__BACKEND_HOST__/ready" },
+    { "source": "/docs", "destination": "https://__BACKEND_HOST__/docs" },
+    { "source": "/openapi.json", "destination": "https://__BACKEND_HOST__/openapi.json" }
+  ]
+}

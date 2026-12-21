@@ -1,0 +1,23 @@
+E-Commerce Predictive Intelligence: data notice
+================================================
+
+This project's code is the author's own work. The data it analyses and serves is NOT.
+
+Dataset
+  Brazilian E-Commerce Public Dataset by Olist
+  https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce
+  Licence: Creative Commons Attribution-NonCommercial-ShareAlike 4.0 (CC BY-NC-SA 4.0)
+  https://creativecommons.org/licenses/by-nc-sa/4.0/
+  (licence name taken from the dataset's Kaggle API metadata; the dataset's own description restates no further terms)
+
+What this means here
+  * Attribution: the dataset is credited in the application footer and in the README.
+  * NonCommercial: the deployed application is a non-commercial portfolio demonstration (it also runs on a non-commercial hosting plan).
+  * ShareAlike: tables derived from the dataset (the runtime snapshot used for the public deployment: history events, example orders, seller
+    profiles, reports) are adaptations and remain under CC BY-NC-SA 4.0. They are built locally, are not committed to this repository, and
+    contain no raw CSVs, customer ids, payments, review text or geolocation points.
+  * The Olist data are anonymised by the publisher; no attempt is made to identify any person or company.
+
+Models
+  The four models are experimental, trained on this dataset, and not approved for operational decisions.
+  The seller-review history feature carries a documented look-ahead (D-65).

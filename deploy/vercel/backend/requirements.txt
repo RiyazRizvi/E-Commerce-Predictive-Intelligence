@@ -1,0 +1,10 @@
+# Deployment-only dependencies (pinned to the versions the models were built with). No pyarrow, mlflow, training or plotting packages.
+# xgboost-cpu = the same xgboost 3.4.1 library without the GPU build: plain `xgboost` pulls nvidia-nccl-cu12 (205 MB) on Linux and breaks the 500 MB bundle limit.
+numpy==2.5.5
+pandas==3.1.2
+scipy==1.18.1
+scikit-learn==1.10.0
+joblib==1.6.0
+xgboost-cpu==3.4.1
+fastapi==0.168.3
+pydantic==2.14.4

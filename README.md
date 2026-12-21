@@ -78,6 +78,13 @@ python -m src.tracking.snapshot                               # export registry 
 python -m src.monitoring.replay                               # write the historical-replay monitoring report
 ```
 
+## Public deployment
+
+Live (Vercel Hobby, free plan): https://ecommerce-pi-web.vercel.app (React dashboard) in front of https://ecommerce-pi-api.vercel.app (FastAPI serving the real models from a hash-verified snapshot of historical data).
+It is a non-commercial demonstration of historical data up to 2018-06-01, not a live system. The first request after an idle period can take about 15 s (cold start).
+Commands, architecture, measurements and what is NOT yet verified (cloud memory, WAF rate-limit enforcement) are in `deploy/README.md`; the free `is-a.dev` subdomain is a later step.
+Data: Olist Brazilian E-Commerce Public Dataset, CC BY-NC-SA 4.0 (see `NOTICE`).
+
 ## Limitations
 
 See the in-app banner and `docs/DECISIONS.md` (D-51, D-52, D-62, D-65, D-67, D-75, D-76).

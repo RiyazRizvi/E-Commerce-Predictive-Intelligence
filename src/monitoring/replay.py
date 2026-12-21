@@ -22,6 +22,14 @@ NOTEBOOK_FEATURES = ["sys_trailing_late_rate", "hist_seller_mean_days", "hist_se
 KINDS = {n: FEATURE_INDEX[n].kind for n in SERVING_FEATURES}
 
 
+def window_label(start: str, end_exclusive: str) -> str:
+    """'Jan-Feb 2018' style label derived from the window dates (so no month names are typed into the interface)."""
+    a, b = pd.Timestamp(start), pd.Timestamp(end_exclusive) - pd.Timedelta(days=1)
+    if (a.year, a.month) == (b.year, b.month):
+        return a.strftime("%b %Y")
+    return f"{a.strftime('%b')}–{b.strftime('%b %Y')}" if a.year == b.year else f"{a.strftime('%b %Y')}–{b.strftime('%b %Y')}"
+
+
 def load_replay_frame(processed_dir=PROCESSED_DIR) -> pd.DataFrame:
     """order features joined to the purchase timestamp (order_meta.purchase_ts is the same timestamp as the raw orders file)."""
     f = pd.read_parquet(f"{processed_dir}/order_features.parquet").set_index("order_id")
@@ -47,8 +55,8 @@ def run_replay(frame: pd.DataFrame | None = None, predictor: Predictor | None = 
     ref, cur = windows(frame, scorable_only=True)
     X_ref = ref[SERVING_FEATURES].astype({c: object for c in SERVING_FEATURES if KINDS[c] == "categorical"})
     X_cur = cur[SERVING_FEATURES].astype({c: object for c in SERVING_FEATURES if KINDS[c] == "categorical"})
-    win = {"reference": {"start": REFERENCE_WINDOW[0], "end_exclusive": REFERENCE_WINDOW[1], "orders": len(ref_all), "scorable_orders_with_items": len(ref)},
-           "current": {"start": CURRENT_WINDOW[0], "end_exclusive": CURRENT_WINDOW[1], "orders": len(cur_all), "scorable_orders_with_items": len(cur)},
+    win = {"reference": {"label": window_label(*REFERENCE_WINDOW), "start": REFERENCE_WINDOW[0], "end_exclusive": REFERENCE_WINDOW[1], "orders": len(ref_all), "scorable_orders_with_items": len(ref)},
+           "current": {"label": window_label(*CURRENT_WINDOW), "start": CURRENT_WINDOW[0], "end_exclusive": CURRENT_WINDOW[1], "orders": len(cur_all), "scorable_orders_with_items": len(cur)},
            "note": "orders without items cannot be scored and are excluded; both windows are inside the training window (in-sample for the models)"}
     return build_monitoring_report(X_ref, X_cur, kinds=KINDS, predictor=predictor or Predictor(ModelLoader()), cfg=cfg, windows=win)
 

@@ -19,15 +19,20 @@ const noJargon = (el: HTMLElement) => JARGON.forEach(re => expect(el.textContent
 const LIMS = [
   { id: "experimental", scope: "general", severity: "critical", title: "Experimental models", text: "These models are experiments built to demonstrate the approach.", source: "D-51" },
   { id: "replay_only", scope: "general", severity: "info", title: "Historical data only", text: "Everything you see is a replay of historical orders.", source: "D-67" },
-  { id: "late_below_baseline", scope: "late_delivery", severity: "critical", title: "Late-delivery risk is not reliable", text: "On the final test period this model did worse than a simple guess.", source: "x D-51" },
-  { id: "dissatisfaction_modest", scope: "customer_dissatisfaction", severity: "warning", title: "Unhappy-customer risk is only modestly informative", text: "Its ability to rank unhappy customers is modest.", source: "D-65" },
-  { id: "segmentation_weak", scope: "seller_segmentation", severity: "warning", title: "Seller groups are approximate", text: "The three seller groups overlap.", source: "D-47" },
+  { id: "late_below_baseline", scope: "late_delivery", severity: "critical", title: "Late-delivery risk is not reliable", text: "On the final test period this model did worse than a simple guess.", hint: "A rough guide only: in its final check this tool did no better than chance.", source: "x D-51" },
+  { id: "dissatisfaction_modest", scope: "customer_dissatisfaction", severity: "warning", title: "Unhappy-customer risk is only modestly informative", text: "Its ability to rank unhappy customers is modest.", hint: "Only modestly informative.", source: "D-65" },
+  { id: "segmentation_weak", scope: "seller_segmentation", severity: "warning", title: "Seller groups are approximate", text: "The three seller groups overlap.", hint: "The groups are approximate and can shift over time.", source: "D-47" },
+  { id: "negative_predictions", scope: "delivery_duration", severity: "info", title: "Occasional estimates below zero days", text: "Very rarely the estimate is below zero.", hint: "Estimates below zero days mean very quick.", source: "D-62" },
 ];
-const META = { project: "P", dataset: "D", mode: "historical_replay", statement: "Illustrative prediction on a historical order.", limitations: LIMS,
+const TOOLS = [{ model_id: "delivery_duration", title: "Delivery time estimate", description: "Estimates how many days an order will take.", icon: "clock", kind: "estimate" },
+  { model_id: "late_delivery", title: "Late delivery risk", description: "Flags orders that may arrive late.", icon: "truck", kind: "risk" },
+  { model_id: "customer_dissatisfaction", title: "Unhappy customer risk", description: "Flags unhappy customers.", icon: "smile", kind: "risk" },
+  { model_id: "seller_segmentation", title: "Seller groups", description: "Groups established sellers.", icon: "users", kind: "groups" }];
+const META = { tools: TOOLS, feature_labels: { sys_trailing_late_rate: "Recent late-delivery rate, all orders (last 14 days)", distance_primary_km: "Distance seller → customer (km)" }, seller_labels: {}, change_labels: { ok: "Stable", warn: "Some change", alert: "Large change", insufficient_data: "Not enough data" }, feature_groups: {}, project: "P", dataset: "D", mode: "historical_replay", statement: "Illustrative prediction on a historical order.", limitations: LIMS,
   models: [{ model_id: "late_delivery", production_ready: false, status: "experimental", version: "0.1.0" }], all_experimental: true, artifact_integrity: { late_delivery: true },
-  scope: { development_orders_with_items: 79780, example_window: "before 2018-06-01", reserved_test_window: "consumed", seller_snapshots: {}, history_horizon: "2018-06-01" } };
+  scope: { development_orders_with_items: 79780, example_window: "before 2018-06-01", reserved_test_window: "consumed", seller_snapshots: {}, history_horizon: "2018-06-01", seller_min_delivered_orders: 30 } };
 
-const REPORT = { schema_version: "monitoring_report/1.1", mode: "historical_replay", source: "computed", windows: { reference: { orders: 13997, scorable_orders_with_items: 13914 }, current: { orders: 13812, scorable_orders_with_items: 13787 } },
+const REPORT = { schema_version: "monitoring_report/1.1", mode: "historical_replay", source: "computed", windows: { reference: { label: "Jan–Feb 2018", orders: 13997, scorable_orders_with_items: 13914 }, current: { label: "Apr–May 2018", orders: 13812, scorable_orders_with_items: 13787 } },
   config: { psi_warn: 0.1, psi_alert: 0.25 }, summary: { overall_status: "alert", feature_status_counts: { ok: 1, warn: 0, alert: 1 }, n_features: 2, top_psi: [], prediction_status: {} },
   features: [{ feature: "sys_trailing_late_rate", declared_kind: "numeric", kind: "numeric", status: "alert", reasons: ["psi alert"], psi: 1.945, ks_statistic: 0.42, reference_missing_rate: 0, current_missing_rate: 0, missing_rate_change: 0, reference_mean: 0.089, current_mean: 0.132,
       bins: [{ lower: null, upper: 0.05, reference_share: 0.2, current_share: 0.05, reference_count: 1, current_count: 1 }, { lower: 0.05, upper: null, reference_share: 0.8, current_share: 0.95, reference_count: 1, current_count: 1 }] },
@@ -52,6 +57,14 @@ describe("Layout", () => {
     expect(screen.queryByText(/production/i)).toBeNull();
     await waitFor(() => expect(screen.queryByTestId("connection")).toBeNull());      // nothing shown while the backend is healthy
   });
+  it("credits the dataset and its licence in the footer", async () => {
+    mockApi([[/\/ready/, { status: "ready" }]]);
+    render(<MemoryRouter><Routes><Route element={<Layout />}><Route index element={<div>page</div>} /></Route></Routes></MemoryRouter>);
+    const footer = screen.getByRole("contentinfo");
+    expect(footer).toHaveTextContent(/Olist Brazilian E-Commerce Public Dataset/);
+    expect(within(footer).getByRole("link", { name: "CC BY-NC-SA 4.0" })).toHaveAttribute("href", "https://creativecommons.org/licenses/by-nc-sa/4.0/");
+    expect(footer).toHaveTextContent(/Non-commercial demonstration/);
+  });
   it("only mentions the connection when the data service is unavailable", async () => {
     mockApi([[/\/ready/, () => ({ status: 503, body: { status: "loading" } })]]);
     render(<MemoryRouter><Routes><Route element={<Layout />}><Route index element={<div>page</div>} /></Route></Routes></MemoryRouter>);
@@ -61,7 +74,7 @@ describe("Layout", () => {
 
 describe("Overview", () => {
   const routes: any[] = [[/\/api\/v1\/meta/, META], [/examples\/facets/, { states: [], categories: [], months: ["2016-09", "2018-05"], total: 79780, multi_seller: 1, cold_start_seller: 1, distance_missing: 1 }],
-    [/sellers\/segments/, { eligible_sellers: 498, clusters: [{}, {}, {}] }], [/monitoring\/report/, REPORT]];
+    [/sellers\/segments/, { eligible_sellers: 498, clusters: [{}, {}, {}], model: { min_delivered_orders: 30 } }], [/monitoring\/report/, REPORT]];
   it("is a business overview with a highlight, no warnings or internal ids", async () => {
     mockApi(routes);
     const { container } = renderAt(<Overview />);
@@ -69,6 +82,19 @@ describe("Overview", () => {
     expect(await screen.findByLabelText("highlight")).toHaveTextContent(/fell by about 4\.7 days/);
     expect(screen.getByText("Late delivery risk")).toBeInTheDocument();
     noJargon(container);
+  });
+  it("takes tool names, descriptions and period labels from the API, not from the interface", async () => {
+    const meta = { ...META, tools: TOOLS.map(t => (t.model_id === "late_delivery" ? { ...t, title: "Parcel lateness watch", description: "Custom description from the API." } : t)) };
+    const report = { ...REPORT, windows: { reference: { ...REPORT.windows.reference, label: "Q1 2019" }, current: { ...REPORT.windows.current, label: "Q3 2019" } } };
+    mockApi([[/\/api\/v1\/meta/, meta], [/examples\/facets/, { states: [], categories: [], months: ["2019-01", "2019-09"], total: 5, multi_seller: 0, cold_start_seller: 0, distance_missing: 0 }],
+      [/sellers\/segments/, { eligible_sellers: 7, clusters: [{}, {}], model: { min_delivered_orders: 12 } }], [/monitoring\/report/, report]]);
+    renderAt(<Overview />);
+    expect(await screen.findByText("Parcel lateness watch")).toBeInTheDocument();
+    expect(screen.getByText("Custom description from the API.")).toBeInTheDocument();
+    expect(await screen.findByLabelText("highlight")).toHaveTextContent(/between Q1 2019 and Q3 2019/);
+    expect(screen.getByText("12 or more delivered orders")).toBeInTheDocument();
+    expect(screen.getByText("2019-01 to 2019-09")).toBeInTheDocument();
+    expect(screen.queryByText(/Jan–Feb|January/)).toBeNull();
   });
   it("shows a friendly retry when the data service is down", async () => {
     mockApi([[/.*/, () => ({ status: 503, body: { error: { type: "not_ready", message: "still loading models", issues: [] } } })]]);
@@ -86,6 +112,7 @@ const PRED = (neg: boolean) => ({ order_id: "o1abcdef12345", features: { price_t
     late_delivery: { model_id: "late_delivery", label: "Late-delivery risk", model_version: "0.1.0", production_ready: false, probability: 0.023, threshold: 0.04, alert: false, calibrated: false },
     customer_dissatisfaction: { model_id: "customer_dissatisfaction", label: "Customer dissatisfaction risk", model_version: "0.1.0", production_ready: false, probability: 0.26, threshold: 0.13, alert: true, calibrated: false } } });
 const ORDER_ROUTES = (neg: boolean, onPredict?: (b: any) => void): any[] => [
+  [/\/api\/v1\/meta/, META],
   [/examples\/facets/, { states: ["SP"], categories: ["toys"], months: ["2018-03"], total: 1, multi_seller: 0, cold_start_seller: 1, distance_missing: 0 }],
   [/models\/delivery_duration\/performance/, DELIVERY_PERF],
   [/orders\/examples\/o1abcdef12345/, { raw_order: RAW, recorded_outcome: { delivery_days: 7.1, late: 0, poor_review: 0, caution: "in-sample" } }],
@@ -133,7 +160,7 @@ describe("Order Intelligence", () => {
     expect(screen.getByTestId("pred-delivery_duration")).toHaveTextContent("-0.1");
   });
   it("lets the user edit the order and shows validation problems kindly", async () => {
-    mockApi([...ORDER_ROUTES(false).slice(0, 4), [/orders\/predict/, () => ({ status: 422, body: { error: { type: "invalid_raw_order", message: "unexpected order fields", issues: [{ problem: "price must be > 0", field: "price" }] } } })]]);
+    mockApi([...ORDER_ROUTES(false).slice(0, 5), [/orders\/predict/, () => ({ status: 422, body: { error: { type: "invalid_raw_order", message: "unexpected order fields", issues: [{ problem: "price must be > 0", field: "price" }] } } })]]);
     renderAt(<Orders />, "/orders?example=o1abcdef12345");
     await screen.findByText("Edit order details and re-run");
     fireEvent.change(screen.getByLabelText("price 1"), { target: { value: "0" } });
@@ -175,7 +202,7 @@ describe("Model Performance", () => {
 
 describe("Model Monitoring", () => {
   it("speaks about change, not statistics, and shows the like-for-like order counts", async () => {
-    mockApi([[/monitoring\/report/, REPORT]]);
+    mockApi([[/\/api\/v1\/meta/, META], [/monitoring\/report/, REPORT]]);
     const { container } = renderAt(<Monitoring />);
     expect(await screen.findByText(/changed noticeably/)).toBeInTheDocument();
     expect(screen.getByText("13,914 → 13,787")).toBeInTheDocument();
@@ -186,7 +213,7 @@ describe("Model Monitoring", () => {
     expect(container.textContent).not.toMatch(/PSI|\bKS\b|D-\d|production/);
   });
   it("re-requests the report with the chosen sensitivity and rejects an inverted pair", async () => {
-    const f = mockApi([[/monitoring\/report/, REPORT]]);
+    const f = mockApi([[/\/api\/v1\/meta/, META], [/monitoring\/report/, REPORT]]);
     renderAt(<Monitoring />);
     await screen.findByText(/changed noticeably/);
     await userEvent.click(screen.getByText("Adjust sensitivity"));
@@ -197,7 +224,7 @@ describe("Model Monitoring", () => {
     await waitFor(() => expect(f.mock.calls.some(c => String(c[0]).includes("psi_warn=0.3") && String(c[0]).includes("psi_alert=0.6"))).toBe(true));
   });
   it("filters the input table by change level", async () => {
-    mockApi([[/monitoring\/report/, REPORT]]);
+    mockApi([[/\/api\/v1\/meta/, META], [/monitoring\/report/, REPORT]]);
     renderAt(<Monitoring />);
     await screen.findByRole("table", { name: "input changes" });
     await userEvent.selectOptions(screen.getByLabelText("status filter"), "ok");
@@ -214,7 +241,7 @@ describe("Registry and sellers", () => {
     expect(await screen.findByText(/hasn't been generated yet/)).toBeInTheDocument();
   });
   it("keeps release versions apart from registration counts and hides fingerprints", async () => {
-    mockApi([[/registry/, { available: true, generated_at: "2026-12-21T10:00:00+00:00", source: "s", mlflow_version: "3.19.0", note: "n", explanation: "e", project_versions: { late_delivery: "0.1.0" },
+    mockApi([[/\/api\/v1\/meta/, META], [/registry/, { available: true, generated_at: "2026-12-21T10:00:00+00:00", source: "s", mlflow_version: "3.19.0", note: "n", explanation: "e", project_versions: { late_delivery: "0.1.0" },
       models: [{ name: "late_delivery", description: null, tags: {}, aliases: {}, versions: [{ registry_version: "1", status: "READY", run_id: "e087f4450fe74ae7", run_name: "r", run_status: "FINISHED", tags: { production_ready: "false" }, aliases: [], has_signature: true, carries_project_code: true, project_model_version: "0.1.0", artifact_sha256: "d144d7ed2497", run_type: "historical_import", created: "2026-12-21T10:36:00+00:00" }] }] }]]);
     renderAt(<Registry />);
     expect(await screen.findByText("Late delivery risk")).toBeInTheDocument();

@@ -9,6 +9,7 @@ describe.skipIf(!base)("live backend contract", () => {
     const m = await j("/api/v1/meta");
     expect(m.all_experimental).toBe(true);
     expect(m.limitations.map((l: any) => l.id)).toEqual(expect.arrayContaining(["experimental", "late_below_baseline", "test_consumed", "scores_not_probabilities"]));
+    expect(m.tools).toHaveLength(4); expect(Object.keys(m.feature_labels).length).toBeGreaterThanOrEqual(29);
     m.limitations.forEach((l: any) => { expect(l.title).toBeTruthy(); expect(l.scope).toBeTruthy(); expect(l.text).not.toMatch(/D-\d/); });
     const ms = await j("/api/v1/models");
     expect(ms).toHaveLength(4);

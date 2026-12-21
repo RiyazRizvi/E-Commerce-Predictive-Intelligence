@@ -2,6 +2,9 @@ import React from "react";
 import ReactDOM from "react-dom/client";
 import { HashRouter } from "react-router-dom";
 import App from "./App";
+import { ThemeProvider } from "./theme";
+import { CatalogProvider } from "./catalog";
+import "@fontsource-variable/manrope/wght.css";
 import "./styles.css";
 
-ReactDOM.createRoot(document.getElementById("root")!).render(<React.StrictMode><HashRouter><App /></HashRouter></React.StrictMode>);
+ReactDOM.createRoot(document.getElementById("root")!).render(<React.StrictMode><ThemeProvider><CatalogProvider><HashRouter><App /></HashRouter></CatalogProvider></ThemeProvider></React.StrictMode>);

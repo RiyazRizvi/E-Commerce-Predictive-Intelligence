@@ -2,20 +2,22 @@ import { get } from "../api/client";
 import { Registry as RegistryT } from "../api/types";
 import { useApi } from "../hooks/useApi";
 import { Async, Card, Chip, Details, fmt } from "../components/ui";
-import { MODEL_TITLE } from "../labels";
+import { useCatalog } from "../catalog";
+import { Hero } from "../components/viz";
 
 export default function Registry() {
+  const cat = useCatalog();
   const reg = useApi(() => get<RegistryT>("/api/v1/registry"), []);
   return (
-    <>
-      <div className="page-head"><h1>Model Registry</h1><p>The catalogue of model versions that have been recorded, with when each was added.</p></div>
+    <div>
+      <Hero accent="slate" icon="layers" title="Model Registry">The catalogue of model versions that have been recorded, with when each was added.</Hero>
       <Async state={reg}>{r => !r.available ? (
         <Card title="Registry not available"><p className="muted">The registry overview hasn't been generated yet.</p><Details summary="How to create it"><p className="small">{r.reason}</p></Details></Card>
       ) : (
         <>
           <p className="small muted">Last updated {fmt.date(r.generated_at)}. Version numbers here count how many times a model was recorded; they are not release versions of the model itself.</p>
           <div className="grid g2">{r.models.map(m => (
-            <Card key={m.name} title={MODEL_TITLE[m.name] ?? m.name}>
+            <Card key={m.name} title={cat.toolTitle(m.name)}>
               <div className="table-wrap"><table aria-label={`${m.name} versions`}>
                 <thead><tr><th>Version</th><th>Model release</th><th>Status</th><th>Added</th></tr></thead>
                 <tbody>{m.versions.map(v => (
@@ -33,6 +35,6 @@ export default function Registry() {
             </Card>))}</div>
         </>
       )}</Async>
-    </>
+    </div>
   );
 }

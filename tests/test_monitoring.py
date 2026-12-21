@@ -115,6 +115,12 @@ NOTEBOOK = {   # printed by notebooks/10_monitoring_practice.ipynb (all orders i
 }
 
 
+def test_window_labels_are_derived_from_the_dates():
+    from src.monitoring.replay import window_label
+    assert window_label("2018-01-01", "2018-03-01") == "Jan–Feb 2018" and window_label("2018-04-01", "2018-06-01") == "Apr–May 2018"
+    assert window_label("2018-03-01", "2018-04-01") == "Mar 2018" and window_label("2017-12-01", "2018-02-01") == "Dec 2017–Jan 2018"
+
+
 def test_psi_bins_are_plotting_data_consistent_with_the_statistic():
     from src.monitoring.drift import numeric_bins
     ref = pd.Series(np.r_[rng.normal(size=950), [np.nan] * 50])

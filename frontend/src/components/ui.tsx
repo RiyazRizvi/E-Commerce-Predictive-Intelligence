@@ -1,6 +1,7 @@
 import { ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { ApiError } from "../api/client";
+import { Skeleton } from "./viz";
 
 export const fmt = {
   num: (v: unknown, d = 2) => (typeof v === "number" && isFinite(v) ? v.toLocaleString("en-US", { maximumFractionDigits: d, minimumFractionDigits: 0 }) : "—"),
@@ -31,7 +32,7 @@ export function Chip({ kind = "neutral", children, title }: { kind?: ChipKind; c
 export const statusKind = (s: string): ChipKind => (s === "ok" ? "ok" : s === "warn" ? "warn" : s === "alert" ? "alert" : "neutral");
 
 export function Loading({ label = "Loading…" }: { label?: string }) {
-  return <div className="loading" role="status" aria-live="polite"><span className="spinner" />{label}</div>;
+  return <Skeleton label={label} lines={3} />;
 }
 
 export function ErrorBox({ error, onRetry }: { error: ApiError; onRetry?: () => void }) {

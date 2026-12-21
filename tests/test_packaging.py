@@ -47,3 +47,15 @@ def test_ci_workflow_runs_backend_tests_frontend_tests_and_docker_builds_without
 def test_env_example_has_no_secrets_and_local_bindings_only():
     t = (ROOT / ".env.example").read_text()
     assert not re.search(r"(?i)(token|secret|password|api_key)\s*=\s*\S", t)
+
+
+def test_vercel_requirements_are_pinned_to_the_project_versions_without_heavy_extras():
+    py = tomllib.loads((ROOT / "pyproject.toml").read_text())["project"]
+    want = _pins(py["dependencies"]) | _pins(py["optional-dependencies"]["api"])
+    lines = [l for l in (ROOT / "deploy" / "vercel" / "backend" / "requirements.txt").read_text().splitlines() if l.strip() and not l.lstrip().startswith("#")]
+    got = _pins(lines)
+    assert len(got) == len(lines)                                                  # every requirement is pinned with ==
+    assert got.pop("xgboost-cpu") == want["xgboost"]                               # the same xgboost version without the 205 MB nvidia dependency
+    expected = {k: v for k, v in want.items() if k not in ("pyarrow", "xgboost", "uvicorn")}      # Vercel supplies the ASGI server
+    assert got == expected
+    assert not {"pyarrow", "mlflow", "xgboost", "matplotlib", "shap", "optuna", "pytest"} & set(got)

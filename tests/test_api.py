@@ -76,7 +76,14 @@ def test_meta_states_every_scientific_limitation(client):
     ids = {x["id"] for x in m["limitations"]}
     assert {"experimental", "late_below_baseline", "dissatisfaction_modest", "segmentation_weak", "replay_only", "test_consumed", "negative_predictions", "monitoring_heuristics",
             "scores_not_probabilities", "in_sample"} <= ids
-    assert all(x["title"] and x["scope"] and "D-" not in x["text"] and "production_ready" not in x["text"] for x in m["limitations"])      # plain language; internal ids live in `source` only
+    assert all(x["title"] and x["scope"] and "D-" not in x["text"] and "production_ready" not in x["text"] for x in m["limitations"])
+    # nothing typed in: the figures quoted in the limitation texts are the recorded ones
+    side = json.loads((MODELS / "late_delivery_classifier.metadata.json").read_text())["evaluation"]["reserved_test_existing"]
+    late = next(x for x in m["limitations"] if x["id"] == "late_below_baseline")
+    assert f"{side['ROC_AUC']:.2f}" in late["text"] and f"{side['AP']:.3f}" in late["text"] and late["hint"]
+    # the display catalogue is served, not hard-coded in the interface
+    assert {t["model_id"] for t in m["tools"]} == {"delivery_duration", "late_delivery", "customer_dissatisfaction", "seller_segmentation"} and len(m["feature_labels"]) >= 29
+    assert m["scope"]["seller_min_delivered_orders"] == 30 and set(m["change_labels"]) >= {"ok", "warn", "alert"}      # plain language; internal ids live in `source` only
     assert all(x["production_ready"] is False for x in m["models"])
     assert "D-65" in json.dumps(m["limitations"])
 
@@ -278,6 +285,7 @@ def test_monitoring_report_equals_the_library_report(client, state):
     f = {x["feature"]: x for x in api["features"]}
     assert f["sys_trailing_late_rate"]["psi"] == pytest.approx(lib["features"][[x["feature"] for x in lib["features"]].index("sys_trailing_late_rate")]["psi"])
     assert 1.9 < f["sys_trailing_late_rate"]["psi"] < 2.0 and f["sys_trailing_late_rate"]["bins"] and api["performance"]["status"] == "no_ground_truth"
+    assert api["windows"]["reference"]["label"] == "Jan–Feb 2018" and api["windows"]["current"]["label"] == "Apr–May 2018"
     assert api["windows"]["reference"]["orders"] == 13997 and api["windows"]["current"]["scorable_orders_with_items"] == 13787     # D-77 denominators
 
 

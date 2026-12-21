@@ -4,7 +4,9 @@ import { ApiError, get, post, qs } from "../api/client";
 import { ClassPrediction, ExampleDetail, ExamplePage, Facets, OrderResult, Performance, RawOrder } from "../api/types";
 import { useApi } from "../hooks/useApi";
 import { Async, Card, Chip, Details, ErrorBox, Hint, Loading, Pager, fmt } from "../components/ui";
-import { FEATURE_GROUP, featureLabel } from "../labels";
+import { useCatalog } from "../catalog";
+import { Icon } from "../components/Icon";
+import { Hero, Journey, RiskMeter } from "../components/viz";
 
 const PAGE = 12;
 const YES_NO = new Set(["weight_incomplete", "same_state", "distance_missing", "hist_seller_delivery_missing", "hist_seller_review_missing", "sys_missing", "state_missing"]);
@@ -22,9 +24,8 @@ export default function Orders() {
   const setF = (patch: Partial<typeof filters>) => { setOffset(0); setFilters(f => ({ ...f, ...patch })); };
   const pick = (id: string) => setParams({ example: id });
   return (
-    <>
-      <div className="page-head"><h1>Order Intelligence</h1>
-        <p>Choose a past order to see how long it was estimated to take, and whether it looks at risk of arriving late or leaving the customer unhappy.</p></div>
+    <div>
+      <Hero accent="teal" icon="box" title="Order Intelligence">Choose a past order to see how long it was estimated to take, and whether it looks at risk of arriving late or leaving the customer unhappy.</Hero>
       <div className="split">
         <Card title="Past orders" subtitle="Newest first">
           <div className="filters">
@@ -45,10 +46,10 @@ export default function Orders() {
           <Async state={list} label="Loading orders…">{p => (
             <>
               <div className="table-wrap"><table aria-label="past orders">
-                <thead><tr><th>Order</th><th>Date</th><th>State</th><th>Category</th><th className="right">Value</th></tr></thead>
+                <thead><tr><th>Order</th><th>Date</th><th>State</th><th className="hide-sm">Category</th><th className="right">Value</th></tr></thead>
                 <tbody>{p.items.map(r => (
                   <tr key={r.order_id} className={`clickable ${selected === r.order_id ? "selected" : ""}`} onClick={() => pick(r.order_id)} tabIndex={0} onKeyDown={e => e.key === "Enter" && pick(r.order_id)}>
-                    <td className="mono">{r.order_id.slice(0, 8)}</td><td className="nowrap">{fmt.day(r.purchase_ts)}</td><td>{r.customer_state}</td><td>{(r.category_primary ?? "").replace(/_/g, " ")}</td>
+                    <td className="mono">{r.order_id.slice(0, 8)}</td><td className="nowrap">{fmt.day(r.purchase_ts)}</td><td>{r.customer_state}</td><td className="cell-clip hide-sm" title={(r.category_primary ?? "").replace(/_/g, " ")}>{(r.category_primary ?? "").replace(/_/g, " ")}</td>
                     <td className="right nowrap">{fmt.money(r.price_total)}{r.n_items > 1 ? ` · ${r.n_items} items` : ""}</td></tr>))}</tbody>
               </table></div>
               {p.items.length === 0 && <p className="muted">No orders match these filters.</p>}
@@ -59,7 +60,7 @@ export default function Orders() {
         </Card>
         <div>{selected ? <OrderWorkbench key={selected} id={selected} /> : <Card title="Pick an order"><p className="muted">Select an order on the left to see its estimates.</p></Card>}</div>
       </div>
-    </>
+    </div>
   );
 }
 
@@ -82,7 +83,8 @@ function OrderWorkbench({ id }: { id: string }) {
     <>
       <Async state={detail} label="Loading order…">{d => order && (
         <Card title={`Order ${order.order_id.slice(0, 8)}`} subtitle={`Placed ${fmt.date(order.order_purchase_timestamp)} · customer in ${order.customer_state} · ${order.items.length} item${order.items.length > 1 ? "s" : ""} · ${fmt.money(order.items.reduce((a, b) => a + b.price, 0))} + ${fmt.money(order.items.reduce((a, b) => a + b.freight_value, 0))} shipping`}>
-          <p className="small muted" style={{ margin: 0 }}>What actually happened: delivered in {fmt.num(d.recorded_outcome.delivery_days, 1)} days · {d.recorded_outcome.late === null ? "lateness unknown" : d.recorded_outcome.late ? "arrived late" : "arrived on time"} · {d.recorded_outcome.poor_review === null ? "no review" : d.recorded_outcome.poor_review ? "poor review" : "good review"}</p>
+          {result && <Journey placed={order.order_purchase_timestamp} days={result.predictions.delivery_duration.predicted_days} />}
+          <p className="small muted" style={{ margin: "10px 0 0" }}>What actually happened: delivered in {fmt.num(d.recorded_outcome.delivery_days, 1)} days · {d.recorded_outcome.late === null ? "lateness unknown" : d.recorded_outcome.late ? "arrived late" : "arrived on time"} · {d.recorded_outcome.poor_review === null ? "no review" : d.recorded_outcome.poor_review ? "poor review" : "good review"}</p>
           <Details summary="Edit order details and re-run">
             <div className="grid g2">
               <label className="field">Placed at<input value={order.order_purchase_timestamp} onChange={e => setOrder({ ...order, order_purchase_timestamp: e.target.value })} aria-label="purchase time" /></label>
@@ -113,15 +115,15 @@ function OrderWorkbench({ id }: { id: string }) {
   );
 }
 
-function RiskCard({ title, p, hint, model }: { title: string; p: ClassPrediction; hint: string; model: string }) {
+function RiskCard({ title, icon, p, hint, model }: { title: string; icon: "truck" | "smile"; p: ClassPrediction; hint?: string; model: string }) {
   return (
-    <div className="pred" data-testid={`pred-${p.model_id}`}>
-      <h4>{title}</h4>
-      <div className={`answer ${p.alert ? "lvl-high" : "lvl-low"}`}>{p.alert ? "Higher risk" : "Typical risk"}</div>
+    <div className={`pred ${p.alert ? "lvl-high" : "lvl-low"}`} data-testid={`pred-${p.model_id}`}>
+      <h4><Icon name={icon} size={18} />{title}</h4>
+      <div className={`answer ${p.alert ? "lvl-high-t" : "lvl-low-t"}`}>{p.alert ? "Higher risk" : "Typical risk"}</div>
+      <RiskMeter score={p.probability} threshold={p.threshold} />
       <div className="small muted">{p.alert ? "Above the level at which orders get flagged." : "Below the level at which orders get flagged."}</div>
-      <Hint model={model}>{hint}</Hint>
+      {hint && <Hint model={model}>{hint}</Hint>}
       <Details summary="How is this worked out?">
-        <div className="bar" role="img" aria-label={`risk score ${fmt.num(p.probability, 2)} against the flag level ${p.threshold}`}><i style={{ width: `${Math.min(100, p.probability * 100)}%` }} /><b style={{ left: `${Math.min(100, p.threshold * 100)}%` }} /></div>
         <p className="small muted">Risk score {fmt.num(p.probability, 2)}; orders are flagged from {p.threshold}. The score ranks orders from lower to higher risk. It is not an exact chance.</p>
       </Details>
     </div>
@@ -129,12 +131,13 @@ function RiskCard({ title, p, hint, model }: { title: string; p: ClassPrediction
 }
 
 function Results({ r, typicalError }: { r: OrderResult; typicalError?: number }) {
+  const cat = useCatalog();
   const d = r.predictions.delivery_duration;
   const groups = useMemo(() => {
     const g: Record<string, [string, number | string | null][]> = {};
-    Object.entries(r.features).forEach(([k, v]) => { (g[FEATURE_GROUP(k)] ??= []).push([k, v]); });
+    Object.entries(r.features).forEach(([k, v]) => { (g[cat.featureGroup(k)] ??= []).push([k, v]); });
     return g;
-  }, [r]);
+  }, [r, cat]);
   const notes: string[] = [];
   if (r.flags.cold_start_seller_history) notes.push("This seller has little delivery history yet, so the estimates are less certain.");
   if (r.flags.distance_missing) notes.push("The distance between seller and customer could not be worked out.");
@@ -142,19 +145,19 @@ function Results({ r, typicalError }: { r: OrderResult; typicalError?: number })
   return (
     <Card title="Estimates for this order">
       <div className="results-grid">
-        <div className="pred" data-testid="pred-delivery_duration">
-          <h4>Delivery time</h4>
+        <div className="pred is-time" data-testid="pred-delivery_duration">
+          <h4><Icon name="clock" size={18} />{cat.toolTitle("delivery_duration")}</h4>
           <div className="answer">{d.predicted_days.toFixed(1)} <span className="small muted">days</span></div>
           <div className="small muted">{typicalError ? `On past orders, estimates were typically off by about ${Math.round(typicalError)} days.` : "A rough estimate."}</div>
-          {d.negative_prediction && <p className="hint" role="note">The tool produced a value below zero days ({d.predicted_days.toFixed(3)}). It is shown as-is; read it as “very quick”, not as a precise figure.</p>}
+          {d.negative_prediction && <p className="hint" role="note">The tool produced a value below zero days ({d.predicted_days.toFixed(3)}). {cat.limitation("delivery_duration", "negative_predictions")?.hint ?? "It is shown as produced."}</p>}
         </div>
-        <RiskCard title="Late delivery" p={r.predictions.late_delivery} model="late_delivery" hint="A rough guide only: in its final check this tool did no better than chance." />
-        <RiskCard title="Unhappy customer" p={r.predictions.customer_dissatisfaction} model="customer_dissatisfaction" hint="Only modestly informative." />
+        <RiskCard title={cat.toolTitle("late_delivery")} icon="truck" p={r.predictions.late_delivery} model="late_delivery" hint={cat.limitation("late_delivery")?.hint} />
+        <RiskCard title={cat.toolTitle("customer_dissatisfaction")} icon="smile" p={r.predictions.customer_dissatisfaction} model="customer_dissatisfaction" hint={cat.limitation("customer_dissatisfaction")?.hint} />
       </div>
-      {notes.length > 0 && <ul className="small muted" style={{ marginTop: 10 }}>{notes.map((n, i) => <li key={i}>{n}</li>)}</ul>}
+      {notes.length > 0 && <div className="stack" style={{ marginTop: 12 }}>{notes.map((n, i) => <div key={i} className="tint small"><Icon name="info" size={16} /> {n}</div>)}</div>}
       <Details summary="What the tools looked at">
         <div className="feat-groups">{Object.entries(groups).map(([name, rows]) => (
-          <div key={name}><h4 className="muted small">{name}</h4><div className="feat-list">{rows.map(([k, v]) => <div key={k} className="feat"><span>{featureLabel(k)}</span><b>{value(k, v)}</b></div>)}</div></div>))}</div>
+          <div key={name}><h4 className="muted small">{name}</h4><div className="feat-list">{rows.map(([k, v]) => <div key={k} className="feat"><span>{cat.featureLabel(k)}</span><b>{value(k, v)}</b></div>)}</div></div>))}</div>
       </Details>
     </Card>
   );

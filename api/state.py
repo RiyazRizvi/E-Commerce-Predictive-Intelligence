@@ -42,8 +42,10 @@ class AppState:
     sellers: dict[str, pd.DataFrame]    # snapshot -> profile frame with eligibility, cluster_id, segment
     segment_profiles: dict[str, list[dict]]
     registry_snapshot: dict | None
-    replay_frame: pd.DataFrame          # features + purchase time for the monitoring replay (read once from the configured processed dir)
+    replay_frame: pd.DataFrame | None   # features + purchase time for the monitoring replay (None when running from the snapshot)
     monitoring_cache: dict = field(default_factory=dict)
+    monitoring_base: dict | None = None  # precomputed default report (snapshot mode); other thresholds are re-graded from it
+    snapshot: dict | None = None         # runtime-snapshot manifest (version, cutoff, licence) when running from a snapshot
     load_seconds: dict[str, float] = field(default_factory=dict)
     ready: bool = False
 
@@ -96,6 +98,46 @@ def load_registry_snapshot(reports_dir) -> dict | None:
 
 
 def load_state(settings: Settings) -> AppState:
+    """Snapshot mode when RUNTIME_DIR is set (serverless), otherwise rebuild from the raw tables (local / Docker)."""
+    if settings.runtime_dir is not None:
+        return load_state_from_snapshot(settings)
+    return _load_state_from_raw(settings)
+
+
+def load_state_from_snapshot(settings: Settings) -> AppState:
+    """Start from the hash-verified runtime snapshot: no raw CSVs, no rebuild of the history store. Every file is verified BEFORE it is unpickled."""
+    import joblib
+    from src.deploy.snapshot import verify_snapshot
+    t, t0 = {}, time.perf_counter()
+    d = settings.runtime_dir
+    manifest = verify_snapshot(d, pinned_manifest_sha256=settings.runtime_manifest_sha256)
+    loader = ModelLoader(settings.models_dir)
+    verified = loader.verify_all()
+    if not all(verified.values()):
+        raise RuntimeError(f"model artifact integrity check failed: {verified}")
+    for m, sha in manifest["model_artifact_sha256"].items():          # the snapshot was built against THESE artifacts
+        if loader.registry[m]["sha256"] != sha:
+            raise RuntimeError(f"model {m} differs from the artifact the snapshot was built with")
+    predictor = Predictor(loader)
+    for m in SUPERVISED_MODEL_IDS + ("seller_segmentation",):
+        loader.load(m)
+    _timed(t, "models", t0); t0 = time.perf_counter()
+    builder = joblib.load(d / "builder.joblib")
+    ex = joblib.load(d / "examples.pkl")
+    orders = joblib.load(d / "example_orders.pkl")
+    sel = joblib.load(d / "sellers.pkl")
+    head = orders["head"].copy()
+    head["customer_id"] = head.index                                   # synthetic key: real customer ids are not shipped
+    customers = head[["customer_zip_code_prefix", "customer_state"]].copy()
+    _timed(t, "snapshot", t0)
+    base = json.loads((d / "monitoring_base.json").read_text())
+    reg = json.loads((d / "registry_snapshot.json").read_text())
+    return AppState(settings, loader, predictor, builder, verified, head[["customer_id", "order_purchase_timestamp"]], customers, orders["items"], ex["examples"], ex["targets"], ex["facets"],
+                    sel["sellers"], sel["profiles"], reg if reg.get("schema_version") else None, None,
+                    monitoring_base=base, snapshot=manifest, load_seconds=t, ready=True)
+
+
+def _load_state_from_raw(settings: Settings) -> AppState:
     t = {}
     t0 = time.perf_counter()
     loader = ModelLoader(settings.models_dir)

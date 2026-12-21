@@ -1,5 +1,6 @@
 import { render } from "@testing-library/react";
 import { MemoryRouter } from "react-router-dom";
+import { CatalogProvider } from "../catalog";
 import { ReactElement } from "react";
 import { vi } from "vitest";
 
@@ -20,4 +21,4 @@ export function mockApi(routes: Route[]) {
   return fn;
 }
 
-export const renderAt = (ui: ReactElement, path = "/") => render(<MemoryRouter initialEntries={[path]}>{ui}</MemoryRouter>);
+export const renderAt = (ui: ReactElement, path = "/") => render(<CatalogProvider><MemoryRouter initialEntries={[path]}>{ui}</MemoryRouter></CatalogProvider>);
