@@ -56,6 +56,9 @@ def test_review_selection_is_deterministic_with_ties():
 
 
 def test_raw_files_unchanged_by_loading():
+    if not (RAW_DIR / "olist_orders_dataset.csv").exists():
+        import pytest
+        pytest.skip("data/raw is not available (kept outside git)")
     before = raw_fingerprint(RAW_DIR)
     load_raw()
     assert raw_fingerprint(RAW_DIR) == before

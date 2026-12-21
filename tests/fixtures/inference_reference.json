@@ -1,0 +1,55 @@
+{
+  "_note": "Reference outputs of the ORIGINAL artifacts (joblib.load + pipeline calls, no src.inference code) on the first 5 development orders / first 5 eligible sellers at snapshot 2018-06-01. Same examples as notebooks/07_inference_engineering_practice.ipynb. Development window only.",
+  "order_ids": [
+    "e481f51cbdc54678b7cc49136f2d6af7",
+    "949d5b44dbf5de918fe9c16f97b45f8a",
+    "ad21c59c0840e6cb83a9ceb5573f8159",
+    "a4591c265e18cb1dcee52889e2d8acc3",
+    "6514b8ad8028c9f2cc2374ded245783f"
+  ],
+  "delivery_duration": {
+    "predicted_days": [
+      3.0485479831695557,
+      19.020700454711914,
+      7.092121124267578,
+      12.498302459716797,
+      17.288955688476562
+    ]
+  },
+  "late_delivery": {
+    "threshold": 0.04,
+    "probability": [
+      0.012376893694278523,
+      0.03790773850901276,
+      0.04534395546871268,
+      0.05722664528731017,
+      0.29385476991703
+    ]
+  },
+  "customer_dissatisfaction": {
+    "threshold": 0.13,
+    "probability": [
+      0.0451884647620331,
+      0.11971432624335238,
+      0.08410702475554677,
+      0.11211154864867275,
+      0.40169501848835865
+    ]
+  },
+  "seller_segmentation": {
+    "seller_ids": [
+      "001cca7ae9ae17fb1caed9dfb1094831",
+      "002100f778ceb8431b7a1020ff7ab48f",
+      "004c9cd9d87a3c30c522c48c4fc07416",
+      "00ee68308b45bc5e2660cd833c3f81cc",
+      "00fc707aaaad2d31347cf883cd2dfe10"
+    ],
+    "cluster_id": [
+      2,
+      1,
+      2,
+      0,
+      0
+    ]
+  }
+}

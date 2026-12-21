@@ -1,0 +1,290 @@
+{
+  "metadata_schema_version": "1.0",
+  "generated_on": "2026-12-21",
+  "model_id": "seller_segmentation",
+  "model_name": "K-Means seller segmentation (k=3, reduced features)",
+  "model_version": "0.1.0",
+  "version_note": "Assigned during artifact preparation (2026-12-21); the original artifacts carried no version.",
+  "use_case": "seller_segmentation",
+  "task_type": "clustering_unsupervised",
+  "status": "experimental",
+  "production_ready": false,
+  "approved_for_operational_decisions": false,
+  "artifact": {
+    "filename": "seller_segmentation.joblib",
+    "relative_path": "models/seller_segmentation.joblib",
+    "sha256": "6e379885efe0b354fa8c4eb1748131c1323798c03441a652f98ee2a1a324ce20",
+    "size_bytes": 6548,
+    "file_modified_utc": "2026-12-20T19:08:22.170000076",
+    "modified": false,
+    "tracked_in_git": false,
+    "format": "joblib: dict {pipeline, features, cluster_names, metadata fields}",
+    "dict_keys": [
+      "algorithm",
+      "cluster_names",
+      "features",
+      "metrics",
+      "min_delivered_orders",
+      "n_clusters",
+      "pipeline",
+      "training_records",
+      "training_snapshot"
+    ],
+    "loads_with": [
+      "scikit-learn",
+      "numpy",
+      "pandas"
+    ],
+    "requires_importable_project_code": false
+  },
+  "algorithm": {
+    "estimator": "sklearn.cluster.KMeans",
+    "hyperparameters": {
+      "algorithm": "lloyd",
+      "copy_x": true,
+      "init": "k-means++",
+      "max_iter": 300,
+      "n_clusters": 3,
+      "n_init": 20,
+      "random_state": 42,
+      "tol": 0.0001,
+      "verbose": 0
+    },
+    "pipeline_steps": [
+      "preprocessor: ColumnTransformer",
+      "model: KMeans"
+    ],
+    "preprocessing": {
+      "log_features": "median imputation + log transform + standard scaling: orders, revenue, avg_price, avg_freight, n_products, median_distance_km, mean_days",
+      "regular_features": "median imputation + standard scaling: active_days, top_category_share, late_rate, low_score_rate, late_handoff_share"
+    },
+    "configuration": "reduced (12 of 17 profile features)",
+    "n_clusters": 3
+  },
+  "input_contract": {
+    "snapshot_contract": "One row per seller built by src.features.seller_profile.build_seller_profiles(window_start=2016-01-01, snapshot=T): purchases in [2016-01-01, T), delivery outcomes of single-seller orders delivered before T, reviews answered before T",
+    "training_snapshot": "2018-03-01",
+    "n_features": 12,
+    "features": [
+      {
+        "name": "orders",
+        "kind": "numeric",
+        "pandas_dtype": "int64",
+        "source": "src.features.seller_profile.PROFILE_FEATURES"
+      },
+      {
+        "name": "active_days",
+        "kind": "numeric",
+        "pandas_dtype": "int64",
+        "source": "src.features.seller_profile.PROFILE_FEATURES"
+      },
+      {
+        "name": "revenue",
+        "kind": "numeric",
+        "pandas_dtype": "float64",
+        "source": "src.features.seller_profile.PROFILE_FEATURES"
+      },
+      {
+        "name": "avg_price",
+        "kind": "numeric",
+        "pandas_dtype": "float64",
+        "source": "src.features.seller_profile.PROFILE_FEATURES"
+      },
+      {
+        "name": "avg_freight",
+        "kind": "numeric",
+        "pandas_dtype": "float64",
+        "source": "src.features.seller_profile.PROFILE_FEATURES"
+      },
+      {
+        "name": "n_products",
+        "kind": "numeric",
+        "pandas_dtype": "int64",
+        "source": "src.features.seller_profile.PROFILE_FEATURES"
+      },
+      {
+        "name": "top_category_share",
+        "kind": "numeric",
+        "pandas_dtype": "float64",
+        "source": "src.features.seller_profile.PROFILE_FEATURES"
+      },
+      {
+        "name": "median_distance_km",
+        "kind": "numeric",
+        "pandas_dtype": "float64",
+        "source": "src.features.seller_profile.PROFILE_FEATURES"
+      },
+      {
+        "name": "mean_days",
+        "kind": "numeric",
+        "pandas_dtype": "float64",
+        "source": "src.features.seller_profile.PROFILE_FEATURES"
+      },
+      {
+        "name": "late_rate",
+        "kind": "numeric",
+        "pandas_dtype": "float64",
+        "source": "src.features.seller_profile.PROFILE_FEATURES"
+      },
+      {
+        "name": "low_score_rate",
+        "kind": "numeric",
+        "pandas_dtype": "float64",
+        "source": "src.features.seller_profile.PROFILE_FEATURES"
+      },
+      {
+        "name": "late_handoff_share",
+        "kind": "numeric",
+        "pandas_dtype": "float64",
+        "source": "src.features.seller_profile.PROFILE_FEATURES"
+      }
+    ],
+    "profile_features_available": [
+      "orders",
+      "active_days",
+      "revenue",
+      "avg_price",
+      "avg_freight",
+      "freight_share",
+      "n_products",
+      "n_categories",
+      "top_category_share",
+      "n_customer_states",
+      "cross_state_share",
+      "median_distance_km",
+      "mean_days",
+      "late_rate",
+      "mean_score",
+      "low_score_rate",
+      "late_handoff_share"
+    ],
+    "eligibility_requirement": {
+      "rule": ">= 30 delivered single-seller orders observed before the snapshot (column `eligible_for_segmentation`, `delivered_orders`)",
+      "enforced_by_artifact": false,
+      "note": "the artifact will silently assign a cluster to an ineligible seller; the caller must filter"
+    },
+    "missing_values": "median imputation in the pipeline (3 of 498 eligible sellers at 2018-06-01 lack median_distance_km)"
+  },
+  "output_contract": {
+    "output": "cluster id (0, 1, 2) via pipeline.predict",
+    "cluster_mapping": {
+      "0": "Reliable Lower-Volume Sellers",
+      "1": "Operationally Struggling Sellers",
+      "2": "High-Volume Sellers"
+    },
+    "cluster_mapping_stability": "Names are tied to the integer labels of THIS fitted model; refitting can permute labels",
+    "decision_threshold": null,
+    "target_transformation": "none"
+  },
+  "cluster_reference_profiles_training_snapshot": {
+    "source": "computed during artifact preparation from the saved 2018-03-01 profiles with the saved pipeline (in-sample; descriptive only)",
+    "sizes": {
+      "Reliable Lower-Volume Sellers": 185,
+      "Operationally Struggling Sellers": 63,
+      "High-Volume Sellers": 127
+    },
+    "medians": {
+      "Reliable Lower-Volume Sellers": {
+        "orders": 55.0,
+        "revenue": 5071.5,
+        "mean_days": 11.1665,
+        "late_rate": 0.027,
+        "low_score_rate": 0.0806,
+        "late_handoff_share": 0.0286,
+        "active_days": 291.0
+      },
+      "Operationally Struggling Sellers": {
+        "orders": 49.0,
+        "revenue": 5173.5,
+        "mean_days": 16.0056,
+        "late_rate": 0.0986,
+        "low_score_rate": 0.1562,
+        "late_handoff_share": 0.3333,
+        "active_days": 320.0
+      },
+      "High-Volume Sellers": {
+        "orders": 151.0,
+        "revenue": 20346.44,
+        "mean_days": 13.0075,
+        "late_rate": 0.0453,
+        "low_score_rate": 0.1091,
+        "late_handoff_share": 0.0588,
+        "active_days": 378.0
+      }
+    }
+  },
+  "training": {
+    "data": "data/processed/seller_profiles_snapshot_2018-03-01.parquet filtered to eligible_for_segmentation",
+    "n_records": 375,
+    "training_snapshot": "2018-03-01",
+    "random_state": 42,
+    "n_init": 20,
+    "selection": "K-Means on the reduced feature set with k=3 chosen among 72 experiments (K-Means and Ward, full / reduced / PCA80 / PCA90, k=2..10); higher-silhouette options existed (Ward reduced k=2: 0.196; K-Means PCA80 k=3: 0.191); the reason for choosing K-Means reduced k=3 is not recorded in the artifact",
+    "trained_at": "2026-12-21 (artifact file time)"
+  },
+  "evaluation": {
+    "stored_metrics": {
+      "silhouette": 0.162888,
+      "reference_silhouette": 0.1393,
+      "initialization_ARI": 0.9889,
+      "sampling_ARI": 0.8979,
+      "temporal_ARI": 0.5816
+    },
+    "k_sweep_silhouette_reduced": {
+      "k=2": 0.1511,
+      "k=3": 0.1629,
+      "k=4": 0.1471
+    },
+    "temporal_stability": {
+      "march_eligible_sellers": 375,
+      "june_eligible_sellers": 498,
+      "common_sellers": 375,
+      "newly_eligible": 123,
+      "unchanged_assignment_pct": 85.33,
+      "changed_assignment_pct": 14.67,
+      "ARI": 0.5816,
+      "source": "notebook 06_seller_segmentation cells 58-61 (reduced configuration)"
+    },
+    "note": "Silhouette values below 0.2 indicate weak cluster separation; initialization_ARI / sampling_ARI definitions are in the notebook and were not re-derived here"
+  },
+  "limitations": [
+    "Experimental; NOT approved for operational decisions",
+    "Weak cluster separation (silhouette 0.163)",
+    "Moderate temporal instability (ARI 0.58; 14.7% of sellers changed cluster between the March and June snapshots)",
+    "Trained on only 375 sellers",
+    "Cluster names are descriptive labels attached to integer ids; no automatic guard if a refit permutes ids",
+    "No eligibility guard inside the artifact",
+    "Profiles depend on the snapshot date and on outcomes observed before it (point-in-time)",
+    "Seller-level profiles only; customer segmentation is out of scope (D-07)"
+  ],
+  "environment": {
+    "recorded_in_artifact": false,
+    "training_environment": "unknown (not stored; project .venv listed below)",
+    "current_project_venv": {
+      "python": "3.12.3",
+      "numpy": "2.5.5",
+      "pandas": "3.1.2",
+      "scipy": "1.18.1",
+      "scikit-learn": "1.10.0",
+      "xgboost": "3.4.1",
+      "joblib": "1.6.0",
+      "pyarrow": "26.0.1"
+    }
+  },
+  "provenance": {
+    "notebook": "notebooks/06_seller_segmentation.ipynb",
+    "cells": {
+      "temporal_stability": "58-61",
+      "serialisation": 66
+    },
+    "docs": [
+      "docs/DECISIONS.md D-07, D-40, D-47",
+      "docs/EXPERIMENTS.md"
+    ]
+  },
+  "unknowns": [
+    "Why K-Means reduced k=3 was preferred over higher-silhouette alternatives",
+    "Definitions of initialization_ARI and sampling_ARI (see notebook)",
+    "Training python/library versions"
+  ]
+}

@@ -1,0 +1,69 @@
+{
+  "manifest_version": "1.0",
+  "generated_on": "2026-12-21",
+  "policy": {
+    "binaries_in_git": false,
+    "tracked_in_git": [
+      "models/manifest.json",
+      "models/*.metadata.json",
+      "models/README.md"
+    ],
+    "registry": "Model registry management is deferred to the MLOps phase (decision D-54).",
+    "status_of_all_models": "experimental; none approved for operational decisions",
+    "verification": "shasum -a 256 models/*.joblib and compare with the sha256 values below"
+  },
+  "models": [
+    {
+      "model_id": "delivery_duration",
+      "model_name": "XGBoost regressor (raw-days target)",
+      "model_version": "0.1.0",
+      "use_case": "delivery_duration",
+      "task_type": "regression",
+      "artifact": "delivery_duration_pipeline.joblib",
+      "sha256": "672d6265d2702e39d19222e154e9866c48b879838246d6c2e2879af11d473387",
+      "size_bytes": 380678,
+      "metadata": "delivery_duration_pipeline.metadata.json",
+      "status": "experimental",
+      "production_ready": false
+    },
+    {
+      "model_id": "late_delivery",
+      "model_name": "Logistic Regression (late-delivery risk)",
+      "model_version": "0.1.0",
+      "use_case": "late_delivery",
+      "task_type": "binary_classification",
+      "artifact": "late_delivery_classifier.joblib",
+      "sha256": "d144d7ed2497293b98aef53666d22c3dad2d3e014e5c2ef2bb351816813083d6",
+      "size_bytes": 22832,
+      "metadata": "late_delivery_classifier.metadata.json",
+      "status": "experimental",
+      "production_ready": false
+    },
+    {
+      "model_id": "customer_dissatisfaction",
+      "model_name": "Logistic Regression (customer dissatisfaction, order placement)",
+      "model_version": "0.1.0",
+      "use_case": "dissatisfaction",
+      "task_type": "binary_classification",
+      "artifact": "customer_dissatisfaction_classifier.joblib",
+      "sha256": "8bcce629046b089fabb49f31b9a7cc86722e01e619878d5c49d30f10fde3bc39",
+      "size_bytes": 22942,
+      "metadata": "customer_dissatisfaction_classifier.metadata.json",
+      "status": "experimental",
+      "production_ready": false
+    },
+    {
+      "model_id": "seller_segmentation",
+      "model_name": "K-Means seller segmentation (k=3, reduced features)",
+      "model_version": "0.1.0",
+      "use_case": "seller_segmentation",
+      "task_type": "clustering_unsupervised",
+      "artifact": "seller_segmentation.joblib",
+      "sha256": "6e379885efe0b354fa8c4eb1748131c1323798c03441a652f98ee2a1a324ce20",
+      "size_bytes": 6548,
+      "metadata": "seller_segmentation.metadata.json",
+      "status": "experimental",
+      "production_ready": false
+    }
+  ]
+}

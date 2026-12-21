@@ -1,0 +1,39 @@
+# Local, reproducible run:   docker compose up --build        (stop: docker compose down)
+# Only the web UI (and the API for /docs) are published, bound to 127.0.0.1. No tracking server or other service is included.
+name: ecommerce-pi
+services:
+  api:
+    build: { context: ., dockerfile: Dockerfile }
+    image: ecommerce-pi-api:local
+    environment:
+      CORS_ORIGINS: "http://127.0.0.1:${WEB_PORT:-8766},http://localhost:${WEB_PORT:-8766}"
+      MAX_BATCH_ORDERS: "${MAX_BATCH_ORDERS:-200}"
+    volumes:                      # git-ignored project data, mounted read-only (never copied into the image)
+      - ./models:/data/models:ro
+      - ./data/raw:/data/raw:ro
+      - ./data/processed:/data/processed:ro
+      - ./reports:/data/reports:ro
+    ports:
+      - "127.0.0.1:${API_PORT:-8765}:8000"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request,sys; sys.exit(0 if urllib.request.urlopen('http://127.0.0.1:8000/ready', timeout=4).status == 200 else 1)"]
+      interval: 15s
+      timeout: 5s
+      start_period: 90s
+      retries: 5
+    read_only: true
+    tmpfs: ["/tmp"]
+    security_opt: ["no-new-privileges:true"]
+  web:
+    build: { context: ./frontend, dockerfile: Dockerfile }
+    image: ecommerce-pi-web:local
+    depends_on:
+      api: { condition: service_healthy }
+    ports:
+      - "127.0.0.1:${WEB_PORT:-8766}:8080"
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8080/"]
+      interval: 15s
+      timeout: 3s
+      retries: 5
+    security_opt: ["no-new-privileges:true"]

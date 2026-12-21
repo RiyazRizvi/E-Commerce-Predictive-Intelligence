@@ -1,0 +1,157 @@
+{
+  "schema_version": "registry_snapshot/1.0",
+  "generated_at": "2026-12-21T12:17:25+00:00",
+  "source": "local MLflow tracking server (read-only export)",
+  "mlflow_version": "3.19.0",
+  "note": "Run IDs and registry versions exist only in the local mlflow.db. Registry version numbers are NOT project model versions. No aliases or stages are set: registering is not promoting.",
+  "models": [
+    {
+      "name": "customer_dissatisfaction",
+      "description": "EXPERIMENTAL. Logistic Regression; the registered model returns PROBABILITIES, not decisions. Decision threshold 0.13 (probability >= 0.13) must be applied by the consumer. Training features carry the documented D-65 look-ahead (seller review history counts a review only if its order is later delivered).",
+      "tags": {
+        "project_model_id": "customer_dissatisfaction",
+        "production_ready": "false",
+        "approved_for_operational_decisions": "false"
+      },
+      "aliases": {},
+      "versions": [
+        {
+          "registry_version": "1",
+          "status": "READY",
+          "run_id": "94ccdfaa631a4a3586de21559e0e191f",
+          "run_name": "Logistic Regression - Historical Import",
+          "run_status": "FINISHED",
+          "experiment_id": "3",
+          "tags": {
+            "artifact_sha256": "8bcce629046b089fabb49f31b9a7cc86722e01e619878d5c49d30f10fde3bc39",
+            "project_model_id": "customer_dissatisfaction",
+            "project_model_version": "0.1.0",
+            "run_type": "historical_import",
+            "production_ready": "false",
+            "approved_for_operational_decisions": "false",
+            "decision_threshold": "0.13",
+            "registered_output": "probability (apply decision_threshold in the consumer)",
+            "known_limitation": "D-65: seller review history carries a look-ahead (review counts only if its order is later delivered)"
+          },
+          "aliases": [],
+          "has_signature": true,
+          "carries_project_code": true,
+          "project_model_version": "0.1.0",
+          "artifact_sha256": "8bcce629046b089fabb49f31b9a7cc86722e01e619878d5c49d30f10fde3bc39",
+          "run_type": "historical_import",
+          "created": "2026-12-21T10:45:05.051000+00:00",
+          "metric_count": 25,
+          "param_count": 27
+        }
+      ]
+    },
+    {
+      "name": "delivery_duration",
+      "description": "",
+      "tags": {},
+      "aliases": {},
+      "versions": [
+        {
+          "registry_version": "1",
+          "status": "READY",
+          "run_id": "aaba68ced12c46a59ad259f2e69cbb95",
+          "run_name": "XGBoost Raw - Historical Import",
+          "run_status": "FINISHED",
+          "experiment_id": "1",
+          "tags": {
+            "project_version": "0.1.0",
+            "production_ready": "false"
+          },
+          "aliases": [],
+          "has_signature": false,
+          "carries_project_code": false,
+          "project_model_version": "0.1.0",
+          "artifact_sha256": null,
+          "run_type": "historical_import",
+          "created": "2026-12-21T10:36:12.291000+00:00",
+          "metric_count": 4,
+          "param_count": 7
+        }
+      ]
+    },
+    {
+      "name": "late_delivery",
+      "description": "EXPERIMENTAL. Logistic Regression; the registered model returns PROBABILITIES (predict_proba), not decisions. The project decision threshold 0.04 (flag when probability >= 0.04) must be applied by the consumer; src.inference.Predictor does. Scored below baseline on the reserved window.",
+      "tags": {
+        "project_model_id": "late_delivery",
+        "production_ready": "false",
+        "approved_for_operational_decisions": "false"
+      },
+      "aliases": {},
+      "versions": [
+        {
+          "registry_version": "1",
+          "status": "READY",
+          "run_id": "e087f4450fe74ae79bdb48bd2e92d0b6",
+          "run_name": "Logistic Regression - Historical Import",
+          "run_status": "FINISHED",
+          "experiment_id": "2",
+          "tags": {
+            "artifact_sha256": "d144d7ed2497293b98aef53666d22c3dad2d3e014e5c2ef2bb351816813083d6",
+            "project_model_id": "late_delivery",
+            "project_model_version": "0.1.0",
+            "run_type": "historical_import",
+            "production_ready": "false",
+            "approved_for_operational_decisions": "false",
+            "decision_threshold": "0.04",
+            "registered_output": "probability (apply decision_threshold in the consumer)"
+          },
+          "aliases": [],
+          "has_signature": true,
+          "carries_project_code": true,
+          "project_model_version": "0.1.0",
+          "artifact_sha256": "d144d7ed2497293b98aef53666d22c3dad2d3e014e5c2ef2bb351816813083d6",
+          "run_type": "historical_import",
+          "created": "2026-12-21T10:45:04.638000+00:00",
+          "metric_count": 25,
+          "param_count": 25
+        }
+      ]
+    },
+    {
+      "name": "seller_segmentation",
+      "description": "EXPERIMENTAL. K-Means k=3 on 12 seller-profile features. The registered model assigns a cluster to ANY seller; the eligibility rule (>= 30 delivered single-seller orders) is enforced only by src.inference.Predictor. Names are tied to the integer labels of this fitted model.",
+      "tags": {
+        "project_model_id": "seller_segmentation",
+        "production_ready": "false",
+        "approved_for_operational_decisions": "false"
+      },
+      "aliases": {},
+      "versions": [
+        {
+          "registry_version": "1",
+          "status": "READY",
+          "run_id": "7b7f8b9b2d5743fc81e8e73fe3cb648a",
+          "run_name": "K-Means k=3 - Historical Import",
+          "run_status": "FINISHED",
+          "experiment_id": "4",
+          "tags": {
+            "artifact_sha256": "6e379885efe0b354fa8c4eb1748131c1323798c03441a652f98ee2a1a324ce20",
+            "project_model_id": "seller_segmentation",
+            "project_model_version": "0.1.0",
+            "run_type": "historical_import",
+            "production_ready": "false",
+            "approved_for_operational_decisions": "false",
+            "cluster_mapping": "{\"0\": \"Reliable Lower-Volume Sellers\", \"1\": \"Operationally Struggling Sellers\", \"2\": \"High-Volume Sellers\"}",
+            "min_delivered_orders": "30",
+            "eligibility_enforced_by": "src.inference.Predictor only (the registered KMeans scores any seller)"
+          },
+          "aliases": [],
+          "has_signature": true,
+          "carries_project_code": true,
+          "project_model_version": "0.1.0",
+          "artifact_sha256": "6e379885efe0b354fa8c4eb1748131c1323798c03441a652f98ee2a1a324ce20",
+          "run_type": "historical_import",
+          "created": "2026-12-21T10:45:05.422000+00:00",
+          "metric_count": 15,
+          "param_count": 22
+        }
+      ]
+    }
+  ]
+}

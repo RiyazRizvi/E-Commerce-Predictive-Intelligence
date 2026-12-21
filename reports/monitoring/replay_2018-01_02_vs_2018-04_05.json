@@ -1,0 +1,3400 @@
+{
+  "schema_version": "monitoring_report/1.1",
+  "mode": "historical_replay",
+  "windows": {
+    "reference": {
+      "start": "2018-01-01",
+      "end_exclusive": "2018-03-01",
+      "orders": 13997,
+      "scorable_orders_with_items": 13914
+    },
+    "current": {
+      "start": "2018-04-01",
+      "end_exclusive": "2018-06-01",
+      "orders": 13812,
+      "scorable_orders_with_items": 13787
+    },
+    "note": "orders without items cannot be scored and are excluded; both windows are inside the training window (in-sample for the models)"
+  },
+  "config": {
+    "psi_warn": 0.1,
+    "psi_alert": 0.25,
+    "ks_warn": 0.1,
+    "ks_alert": 0.2,
+    "missing_change_warn": 0.05,
+    "missing_change_alert": 0.1,
+    "new_level_share_warn": 0.01,
+    "new_level_share_alert": 0.05,
+    "alert_rate_change_warn": 0.05,
+    "alert_rate_change_alert": 0.1,
+    "mean_shift_days_warn": 1.0,
+    "mean_shift_days_alert": 2.0,
+    "min_samples": 200,
+    "psi_bins": 10
+  },
+  "summary": {
+    "overall_status": "alert",
+    "feature_status_counts": {
+      "ok": 21,
+      "warn": 3,
+      "alert": 5,
+      "insufficient_data": 0
+    },
+    "n_features": 29,
+    "top_psi": [
+      {
+        "feature": "sys_trailing_log_days",
+        "psi": 4.466208953744356,
+        "ks_statistic": 0.5288291517178039,
+        "status": "alert"
+      },
+      {
+        "feature": "sys_trailing_late_rate",
+        "psi": 1.9453747238575207,
+        "ks_statistic": 0.42119387829114385,
+        "status": "alert"
+      },
+      {
+        "feature": "state_trailing_late_rate",
+        "psi": 0.5879954812533749,
+        "ks_statistic": 0.32646043078637593,
+        "status": "alert"
+      },
+      {
+        "feature": "hist_seller_late_rate",
+        "psi": 0.3409795491559486,
+        "ks_statistic": 0.26952635116526785,
+        "status": "alert"
+      },
+      {
+        "feature": "freight_total",
+        "psi": 0.2701974611253517,
+        "ks_statistic": 0.17110281699249436,
+        "status": "alert"
+      }
+    ],
+    "prediction_status": {
+      "delivery_duration": "alert",
+      "late_delivery": "alert",
+      "customer_dissatisfaction": "alert"
+    }
+  },
+  "features": [
+    {
+      "feature": "price_total",
+      "declared_kind": "numeric",
+      "kind": "numeric",
+      "n_reference": 13914,
+      "n_current": 13787,
+      "psi": 0.007734251550747511,
+      "ks_statistic": 0.03629651183175503,
+      "ks_p_value": 2.3125745466790566e-08,
+      "reference_mean": 128.94991159982754,
+      "current_mean": 144.56846522086025,
+      "reference_median": 85.92,
+      "current_median": 89.99,
+      "reference_missing_rate": 0.0,
+      "current_missing_rate": 0.0,
+      "missing_rate_change": 0.0,
+      "status_psi": "ok",
+      "status_ks": "ok",
+      "status_missing": "ok",
+      "status": "ok",
+      "reasons": [],
+      "bins": [
+        {
+          "lower": null,
+          "upper": 24.99,
+          "reference_count": 1378,
+          "current_count": 1182,
+          "reference_share": 0.09903694121029179,
+          "current_share": 0.08573293682454486
+        },
+        {
+          "lower": 24.99,
+          "upper": 37.79200000000001,
+          "reference_count": 1405,
+          "current_count": 1301,
+          "reference_share": 0.1009774328014949,
+          "current_share": 0.09436425618336114
+        },
+        {
+          "lower": 37.79200000000001,
+          "upper": 49.9,
+          "reference_count": 1139,
+          "current_count": 1124,
+          "reference_share": 0.08185999712519765,
+          "current_share": 0.08152607528831508
+        },
+        {
+          "lower": 49.9,
+          "upper": 66.9,
+          "reference_count": 1640,
+          "current_count": 1519,
+          "reference_share": 0.11786689665085526,
+          "current_share": 0.11017625299194894
+        },
+        {
+          "lower": 66.9,
+          "upper": 85.92,
+          "reference_count": 1395,
+          "current_count": 1437,
+          "reference_share": 0.10025873221216042,
+          "current_share": 0.10422862116486545
+        },
+        {
+          "lower": 85.92,
+          "upper": 105.0,
+          "reference_count": 1384,
+          "current_count": 1291,
+          "reference_share": 0.09946816156389249,
+          "current_share": 0.09363893522883876
+        },
+        {
+          "lower": 105.0,
+          "upper": 133.0,
+          "reference_count": 1395,
+          "current_count": 1572,
+          "reference_share": 0.10025873221216042,
+          "current_share": 0.11402045405091753
+        },
+        {
+          "lower": 133.0,
+          "upper": 169.9,
+          "reference_count": 1391,
+          "current_count": 1319,
+          "reference_share": 0.09997125197642662,
+          "current_share": 0.09566983390150141
+        },
+        {
+          "lower": 169.9,
+          "upper": 250.0,
+          "reference_count": 1387,
+          "current_count": 1446,
+          "reference_share": 0.09968377174069283,
+          "current_share": 0.1048814100239356
+        },
+        {
+          "lower": 250.0,
+          "upper": null,
+          "reference_count": 1400,
+          "current_count": 1596,
+          "reference_share": 0.10061808250682766,
+          "current_share": 0.11576122434177123
+        },
+        {
+          "lower": null,
+          "upper": null,
+          "missing": true,
+          "reference_count": 0,
+          "current_count": 0,
+          "reference_share": 0.0,
+          "current_share": 0.0
+        }
+      ]
+    },
+    {
+      "feature": "freight_total",
+      "declared_kind": "numeric",
+      "kind": "numeric",
+      "n_reference": 13914,
+      "n_current": 13787,
+      "psi": 0.2701974611253517,
+      "ks_statistic": 0.17110281699249436,
+      "ks_p_value": 9.938293316580092e-178,
+      "reference_mean": 21.561145608739402,
+      "current_mean": 22.942948429680133,
+      "reference_median": 16.28,
+      "current_median": 18.23,
+      "reference_missing_rate": 0.0,
+      "current_missing_rate": 0.0,
+      "missing_rate_change": 0.0,
+      "status_psi": "alert",
+      "status_ks": "warn",
+      "status_missing": "ok",
+      "status": "alert",
+      "reasons": [
+        "psi alert",
+        "ks warn"
+      ],
+      "bins": [
+        {
+          "lower": null,
+          "upper": 9.93,
+          "reference_count": 1390,
+          "current_count": 2378,
+          "reference_share": 0.09989938191749317,
+          "current_share": 0.17248132298542104
+        },
+        {
+          "lower": 9.93,
+          "upper": 12.79,
+          "reference_count": 1391,
+          "current_count": 720,
+          "reference_share": 0.09997125197642662,
+          "current_share": 0.05222310872561108
+        },
+        {
+          "lower": 12.79,
+          "upper": 14.17,
+          "reference_count": 1379,
+          "current_count": 1311,
+          "reference_share": 0.09910881126922524,
+          "current_share": 0.09508957713788352
+        },
+        {
+          "lower": 14.17,
+          "upper": 15.17,
+          "reference_count": 1366,
+          "current_count": 474,
+          "reference_share": 0.09817450050309041,
+          "current_share": 0.03438021324436063
+        },
+        {
+          "lower": 15.17,
+          "upper": 16.28,
+          "reference_count": 1412,
+          "current_count": 922,
+          "reference_share": 0.10148052321402903,
+          "current_share": 0.06687459200696308
+        },
+        {
+          "lower": 16.28,
+          "upper": 17.61,
+          "reference_count": 1407,
+          "current_count": 630,
+          "reference_share": 0.10112117291936179,
+          "current_share": 0.045695220134909696
+        },
+        {
+          "lower": 17.61,
+          "upper": 20.15,
+          "reference_count": 1387,
+          "current_count": 2513,
+          "reference_share": 0.09968377174069283,
+          "current_share": 0.18227315587147314
+        },
+        {
+          "lower": 20.15,
+          "upper": 26.422000000000043,
+          "reference_count": 1399,
+          "current_count": 1854,
+          "reference_share": 0.1005462124478942,
+          "current_share": 0.13447450496844854
+        },
+        {
+          "lower": 26.422000000000043,
+          "upper": 36.44,
+          "reference_count": 1390,
+          "current_count": 1119,
+          "reference_share": 0.09989938191749317,
+          "current_share": 0.0811634148110539
+        },
+        {
+          "lower": 36.44,
+          "upper": null,
+          "reference_count": 1393,
+          "current_count": 1866,
+          "reference_share": 0.10011499209429352,
+          "current_share": 0.13534489011387538
+        },
+        {
+          "lower": null,
+          "upper": null,
+          "missing": true,
+          "reference_count": 0,
+          "current_count": 0,
+          "reference_share": 0.0,
+          "current_share": 0.0
+        }
+      ]
+    },
+    {
+      "feature": "freight_to_price",
+      "declared_kind": "numeric",
+      "kind": "numeric",
+      "n_reference": 13914,
+      "n_current": 13787,
+      "psi": 0.022736460710415993,
+      "ks_statistic": 0.0521391239196724,
+      "ks_p_value": 8.412125282762104e-17,
+      "reference_mean": 0.30289795015013904,
+      "current_mean": 0.29900325012559026,
+      "reference_median": 0.21788826975282186,
+      "current_median": 0.20914728682170544,
+      "reference_missing_rate": 0.0,
+      "current_missing_rate": 0.0,
+      "missing_rate_change": 0.0,
+      "status_psi": "ok",
+      "status_ks": "ok",
+      "status_missing": "ok",
+      "status": "ok",
+      "reasons": [],
+      "bins": [
+        {
+          "lower": null,
+          "upper": 0.08279470658207772,
+          "reference_count": 1392,
+          "current_count": 2009,
+          "reference_share": 0.10004312203536007,
+          "current_share": 0.14571697976354536
+        },
+        {
+          "lower": 0.08279470658207772,
+          "upper": 0.11765764993522373,
+          "reference_count": 1391,
+          "current_count": 1405,
+          "reference_share": 0.09997125197642662,
+          "current_share": 0.10190759411039385
+        },
+        {
+          "lower": 0.11765764993522373,
+          "upper": 0.14803819302778912,
+          "reference_count": 1391,
+          "current_count": 1216,
+          "reference_share": 0.09997125197642662,
+          "current_share": 0.08819902806992094
+        },
+        {
+          "lower": 0.14803819302778912,
+          "upper": 0.18071192729788374,
+          "reference_count": 1392,
+          "current_count": 1276,
+          "reference_share": 0.10004312203536007,
+          "current_share": 0.09255095379705519
+        },
+        {
+          "lower": 0.18071192729788374,
+          "upper": 0.21788826975282186,
+          "reference_count": 1388,
+          "current_count": 1228,
+          "reference_share": 0.09975564179962627,
+          "current_share": 0.0890694132153478
+        },
+        {
+          "lower": 0.21788826975282186,
+          "upper": 0.267935871743487,
+          "reference_count": 1363,
+          "current_count": 1364,
+          "reference_share": 0.09795889032629007,
+          "current_share": 0.0989337781968521
+        },
+        {
+          "lower": 0.267935871743487,
+          "upper": 0.32758620689655177,
+          "reference_count": 1422,
+          "current_count": 1217,
+          "reference_share": 0.10219922380336352,
+          "current_share": 0.08827156016537317
+        },
+        {
+          "lower": 0.32758620689655177,
+          "upper": 0.42608740962678465,
+          "reference_count": 1392,
+          "current_count": 1346,
+          "reference_share": 0.10004312203536007,
+          "current_share": 0.09762820047871183
+        },
+        {
+          "lower": 0.42608740962678465,
+          "upper": 0.6270902129696101,
+          "reference_count": 1391,
+          "current_count": 1398,
+          "reference_share": 0.09997125197642662,
+          "current_share": 0.10139986944222819
+        },
+        {
+          "lower": 0.6270902129696101,
+          "upper": null,
+          "reference_count": 1392,
+          "current_count": 1328,
+          "reference_share": 0.10004312203536007,
+          "current_share": 0.09632262276057155
+        },
+        {
+          "lower": null,
+          "upper": null,
+          "missing": true,
+          "reference_count": 0,
+          "current_count": 0,
+          "reference_share": 0.0,
+          "current_share": 0.0
+        }
+      ]
+    },
+    {
+      "feature": "n_items",
+      "declared_kind": "numeric",
+      "kind": "numeric",
+      "n_reference": 13914,
+      "n_current": 13787,
+      "psi": 6.0689493947070764e-09,
+      "ks_statistic": 0.006421415394667673,
+      "ks_p_value": 0.9358557107107396,
+      "reference_mean": 1.1412965358631595,
+      "current_mean": 1.153260317690578,
+      "reference_median": 1.0,
+      "current_median": 1.0,
+      "reference_missing_rate": 0.0,
+      "current_missing_rate": 0.0,
+      "missing_rate_change": 0.0,
+      "status_psi": "ok",
+      "status_ks": "ok",
+      "status_missing": "ok",
+      "status": "ok",
+      "reasons": [],
+      "bins": [
+        {
+          "lower": null,
+          "upper": 1.0,
+          "reference_count": 0,
+          "current_count": 0,
+          "reference_share": 0.0,
+          "current_share": 0.0
+        },
+        {
+          "lower": 1.0,
+          "upper": null,
+          "reference_count": 13914,
+          "current_count": 13787,
+          "reference_share": 1.0,
+          "current_share": 1.0
+        },
+        {
+          "lower": null,
+          "upper": null,
+          "missing": true,
+          "reference_count": 0,
+          "current_count": 0,
+          "reference_share": 0.0,
+          "current_share": 0.0
+        }
+      ]
+    },
+    {
+      "feature": "n_products",
+      "declared_kind": "numeric",
+      "kind": "numeric",
+      "n_reference": 13914,
+      "n_current": 13787,
+      "psi": 6.0689493947070764e-09,
+      "ks_statistic": 0.004057668739633202,
+      "ks_p_value": 0.9998327489590868,
+      "reference_mean": 1.0341382779933879,
+      "current_mean": 1.0406905055487052,
+      "reference_median": 1.0,
+      "current_median": 1.0,
+      "reference_missing_rate": 0.0,
+      "current_missing_rate": 0.0,
+      "missing_rate_change": 0.0,
+      "status_psi": "ok",
+      "status_ks": "ok",
+      "status_missing": "ok",
+      "status": "ok",
+      "reasons": [],
+      "bins": [
+        {
+          "lower": null,
+          "upper": 1.0,
+          "reference_count": 0,
+          "current_count": 0,
+          "reference_share": 0.0,
+          "current_share": 0.0
+        },
+        {
+          "lower": 1.0,
+          "upper": null,
+          "reference_count": 13914,
+          "current_count": 13787,
+          "reference_share": 1.0,
+          "current_share": 1.0
+        },
+        {
+          "lower": null,
+          "upper": null,
+          "missing": true,
+          "reference_count": 0,
+          "current_count": 0,
+          "reference_share": 0.0,
+          "current_share": 0.0
+        }
+      ]
+    },
+    {
+      "feature": "weight_total_g",
+      "declared_kind": "numeric",
+      "kind": "numeric",
+      "n_reference": 13914,
+      "n_current": 13787,
+      "psi": 0.015051364320447975,
+      "ks_statistic": 0.0332265233848657,
+      "ks_p_value": 4.4611033732024057e-07,
+      "reference_mean": 2335.520411096737,
+      "current_mean": 2476.9210125480527,
+      "reference_median": 700.0,
+      "current_median": 750.0,
+      "reference_missing_rate": 0.0,
+      "current_missing_rate": 0.0,
+      "missing_rate_change": 0.0,
+      "status_psi": "ok",
+      "status_ks": "ok",
+      "status_missing": "ok",
+      "status": "ok",
+      "reasons": [],
+      "bins": [
+        {
+          "lower": null,
+          "upper": 167.0,
+          "reference_count": 1390,
+          "current_count": 1445,
+          "reference_share": 0.09989938191749317,
+          "current_share": 0.10480887792848335
+        },
+        {
+          "lower": 167.0,
+          "upper": 250.0,
+          "reference_count": 1349,
+          "current_count": 906,
+          "reference_share": 0.09695270950122178,
+          "current_share": 0.06571407847972728
+        },
+        {
+          "lower": 250.0,
+          "upper": 350.0,
+          "reference_count": 1417,
+          "current_count": 1390,
+          "reference_share": 0.10183987350869628,
+          "current_share": 0.10081961267861028
+        },
+        {
+          "lower": 350.0,
+          "upper": 461.0,
+          "reference_count": 1407,
+          "current_count": 1381,
+          "reference_share": 0.10112117291936179,
+          "current_share": 0.10016682381954015
+        },
+        {
+          "lower": 461.0,
+          "upper": 700.0,
+          "reference_count": 1385,
+          "current_count": 1489,
+          "reference_share": 0.09954003162282593,
+          "current_share": 0.1080002901283818
+        },
+        {
+          "lower": 700.0,
+          "upper": 1050.0,
+          "reference_count": 1298,
+          "current_count": 1303,
+          "reference_share": 0.09328733649561592,
+          "current_share": 0.09450932037426561
+        },
+        {
+          "lower": 1050.0,
+          "upper": 1650.0,
+          "reference_count": 1454,
+          "current_count": 1546,
+          "reference_share": 0.10449906568923387,
+          "current_share": 0.11213461956915935
+        },
+        {
+          "lower": 1650.0,
+          "upper": 2800.0,
+          "reference_count": 1420,
+          "current_count": 1344,
+          "reference_share": 0.10205548368549662,
+          "current_share": 0.09748313628780736
+        },
+        {
+          "lower": 2800.0,
+          "upper": 6550.0,
+          "reference_count": 1347,
+          "current_count": 1460,
+          "reference_share": 0.0968089693833549,
+          "current_share": 0.10589685936026692
+        },
+        {
+          "lower": 6550.0,
+          "upper": null,
+          "reference_count": 1447,
+          "current_count": 1523,
+          "reference_share": 0.10399597527669972,
+          "current_share": 0.11046638137375789
+        },
+        {
+          "lower": null,
+          "upper": null,
+          "missing": true,
+          "reference_count": 0,
+          "current_count": 0,
+          "reference_share": 0.0,
+          "current_share": 0.0
+        }
+      ]
+    },
+    {
+      "feature": "volume_total_cm3",
+      "declared_kind": "numeric",
+      "kind": "numeric",
+      "n_reference": 13914,
+      "n_current": 13787,
+      "psi": 0.01171798830453181,
+      "ks_statistic": 0.02527055425561818,
+      "ks_p_value": 0.0002832169597298652,
+      "reference_mean": 16636.774184274833,
+      "current_mean": 17217.44716036846,
+      "reference_median": 6650.0,
+      "current_median": 6912.0,
+      "reference_missing_rate": 0.0,
+      "current_missing_rate": 0.0,
+      "missing_rate_change": 0.0,
+      "status_psi": "ok",
+      "status_ks": "ok",
+      "status_missing": "ok",
+      "status": "ok",
+      "reasons": [],
+      "bins": [
+        {
+          "lower": null,
+          "upper": 1320.0,
+          "reference_count": 1386,
+          "current_count": 1065,
+          "reference_share": 0.09961190168175937,
+          "current_share": 0.07724668165663306
+        },
+        {
+          "lower": 1320.0,
+          "upper": 2520.0,
+          "reference_count": 1379,
+          "current_count": 1700,
+          "reference_share": 0.09910881126922524,
+          "current_share": 0.12330456226880394
+        },
+        {
+          "lower": 2520.0,
+          "upper": 3360.0,
+          "reference_count": 1400,
+          "current_count": 1327,
+          "reference_share": 0.10061808250682766,
+          "current_share": 0.09625009066511932
+        },
+        {
+          "lower": 3360.0,
+          "upper": 4600.0,
+          "reference_count": 1400,
+          "current_count": 1319,
+          "reference_share": 0.10061808250682766,
+          "current_share": 0.09566983390150141
+        },
+        {
+          "lower": 4600.0,
+          "upper": 6650.0,
+          "reference_count": 1390,
+          "current_count": 1378,
+          "reference_share": 0.09989938191749317,
+          "current_share": 0.09994922753318343
+        },
+        {
+          "lower": 6650.0,
+          "upper": 9375.0,
+          "reference_count": 1390,
+          "current_count": 1356,
+          "reference_share": 0.09989938191749317,
+          "current_share": 0.09835352143323421
+        },
+        {
+          "lower": 9375.0,
+          "upper": 15548.400000000001,
+          "reference_count": 1395,
+          "current_count": 1392,
+          "reference_share": 0.10025873221216042,
+          "current_share": 0.10096467686951476
+        },
+        {
+          "lower": 15548.400000000001,
+          "upper": 23625.0,
+          "reference_count": 1316,
+          "current_count": 1352,
+          "reference_share": 0.094580997556418,
+          "current_share": 0.09806339305142525
+        },
+        {
+          "lower": 23625.0,
+          "upper": 41888.0,
+          "reference_count": 1465,
+          "current_count": 1464,
+          "reference_share": 0.1052896363375018,
+          "current_share": 0.10618698774207587
+        },
+        {
+          "lower": 41888.0,
+          "upper": null,
+          "reference_count": 1393,
+          "current_count": 1434,
+          "reference_share": 0.10011499209429352,
+          "current_share": 0.10401102487850875
+        },
+        {
+          "lower": null,
+          "upper": null,
+          "missing": true,
+          "reference_count": 0,
+          "current_count": 0,
+          "reference_share": 0.0,
+          "current_share": 0.0
+        }
+      ]
+    },
+    {
+      "feature": "longest_side_max_cm",
+      "declared_kind": "numeric",
+      "kind": "numeric",
+      "n_reference": 13914,
+      "n_current": 13787,
+      "psi": 0.003641533209541395,
+      "ks_statistic": 0.009461507940491942,
+      "ks_p_value": 0.5615670559038806,
+      "reference_mean": 32.13619376167888,
+      "current_mean": 32.08906941321535,
+      "reference_median": 25.0,
+      "current_median": 25.0,
+      "reference_missing_rate": 0.0,
+      "current_missing_rate": 0.0,
+      "missing_rate_change": 0.0,
+      "status_psi": "ok",
+      "status_ks": "ok",
+      "status_missing": "ok",
+      "status": "ok",
+      "reasons": [],
+      "bins": [
+        {
+          "lower": null,
+          "upper": 16.0,
+          "reference_count": 25,
+          "current_count": 33,
+          "reference_share": 0.0017967514733362082,
+          "current_share": 0.002393559149923841
+        },
+        {
+          "lower": 16.0,
+          "upper": 18.0,
+          "reference_count": 2544,
+          "current_count": 2578,
+          "reference_share": 0.18283742992669255,
+          "current_share": 0.18698774207586857
+        },
+        {
+          "lower": 18.0,
+          "upper": 20.0,
+          "reference_count": 1226,
+          "current_count": 1216,
+          "reference_share": 0.08811269225240764,
+          "current_share": 0.08819902806992094
+        },
+        {
+          "lower": 20.0,
+          "upper": 22.0,
+          "reference_count": 1708,
+          "current_count": 1511,
+          "reference_share": 0.12275406065832974,
+          "current_share": 0.10959599622833104
+        },
+        {
+          "lower": 22.0,
+          "upper": 25.0,
+          "reference_count": 890,
+          "current_count": 1007,
+          "reference_share": 0.06396435245076901,
+          "current_share": 0.07303982012040328
+        },
+        {
+          "lower": 25.0,
+          "upper": 30.0,
+          "reference_count": 1267,
+          "current_count": 1237,
+          "reference_share": 0.09105936466867903,
+          "current_share": 0.08972220207441793
+        },
+        {
+          "lower": 30.0,
+          "upper": 38.0,
+          "reference_count": 2025,
+          "current_count": 2069,
+          "reference_share": 0.14553686934023286,
+          "current_share": 0.15006890549067964
+        },
+        {
+          "lower": 38.0,
+          "upper": 45.0,
+          "reference_count": 1409,
+          "current_count": 1313,
+          "reference_share": 0.10126491303722869,
+          "current_share": 0.09523464132878799
+        },
+        {
+          "lower": 45.0,
+          "upper": 56.0,
+          "reference_count": 1398,
+          "current_count": 1436,
+          "reference_share": 0.10047434238896076,
+          "current_share": 0.10415608906941322
+        },
+        {
+          "lower": 56.0,
+          "upper": null,
+          "reference_count": 1422,
+          "current_count": 1387,
+          "reference_share": 0.10219922380336352,
+          "current_share": 0.10060201639225357
+        },
+        {
+          "lower": null,
+          "upper": null,
+          "missing": true,
+          "reference_count": 0,
+          "current_count": 0,
+          "reference_share": 0.0,
+          "current_share": 0.0
+        }
+      ]
+    },
+    {
+      "feature": "distance_primary_km",
+      "declared_kind": "numeric",
+      "kind": "numeric",
+      "n_reference": 13914,
+      "n_current": 13787,
+      "psi": 0.013977261471657048,
+      "ks_statistic": 0.05225332433310381,
+      "ks_p_value": 8.632486604665054e-17,
+      "reference_mean": 608.0837495160249,
+      "current_mean": 565.5539298520224,
+      "reference_median": 445.9172942624057,
+      "current_median": 398.74729030775524,
+      "reference_missing_rate": 0.00517464424320828,
+      "current_missing_rate": 0.005077246681656633,
+      "missing_rate_change": -9.739756155164713e-05,
+      "status_psi": "ok",
+      "status_ks": "ok",
+      "status_missing": "ok",
+      "status": "ok",
+      "reasons": [],
+      "bins": [
+        {
+          "lower": null,
+          "upper": 40.105018767332815,
+          "reference_count": 1385,
+          "current_count": 1627,
+          "reference_share": 0.09954003162282593,
+          "current_share": 0.1180097193007906
+        },
+        {
+          "lower": 40.105018767332815,
+          "upper": 134.31755402106754,
+          "reference_count": 1384,
+          "current_count": 1696,
+          "reference_share": 0.09946816156389249,
+          "current_share": 0.123014433886995
+        },
+        {
+          "lower": 134.31755402106754,
+          "upper": 293.9687443462082,
+          "reference_count": 1384,
+          "current_count": 1466,
+          "reference_share": 0.09946816156389249,
+          "current_share": 0.10633205193298034
+        },
+        {
+          "lower": 293.9687443462082,
+          "upper": 354.51379503329974,
+          "reference_count": 1384,
+          "current_count": 1366,
+          "reference_share": 0.09946816156389249,
+          "current_share": 0.09907884238775658
+        },
+        {
+          "lower": 354.51379503329974,
+          "upper": 445.9172942624057,
+          "reference_count": 1384,
+          "current_count": 1323,
+          "reference_share": 0.09946816156389249,
+          "current_share": 0.09595996228331037
+        },
+        {
+          "lower": 445.9172942624057,
+          "upper": 535.9836410151237,
+          "reference_count": 1384,
+          "current_count": 1289,
+          "reference_share": 0.09946816156389249,
+          "current_share": 0.09349387103793429
+        },
+        {
+          "lower": 535.9836410151237,
+          "upper": 705.6878042968161,
+          "reference_count": 1384,
+          "current_count": 1238,
+          "reference_share": 0.09946816156389249,
+          "current_share": 0.08979473416987016
+        },
+        {
+          "lower": 705.6878042968161,
+          "upper": 883.7052028665984,
+          "reference_count": 1384,
+          "current_count": 1309,
+          "reference_share": 0.09946816156389249,
+          "current_share": 0.09494451294697903
+        },
+        {
+          "lower": 883.7052028665984,
+          "upper": 1461.233087061984,
+          "reference_count": 1384,
+          "current_count": 1145,
+          "reference_share": 0.09946816156389249,
+          "current_share": 0.08304924929281207
+        },
+        {
+          "lower": 1461.233087061984,
+          "upper": null,
+          "reference_count": 1385,
+          "current_count": 1258,
+          "reference_share": 0.09954003162282593,
+          "current_share": 0.09124537607891492
+        },
+        {
+          "lower": null,
+          "upper": null,
+          "missing": true,
+          "reference_count": 72,
+          "current_count": 70,
+          "reference_share": 0.00517464424320828,
+          "current_share": 0.005077246681656633
+        }
+      ]
+    },
+    {
+      "feature": "purchase_hour",
+      "declared_kind": "numeric",
+      "kind": "numeric",
+      "n_reference": 13914,
+      "n_current": 13787,
+      "psi": 0.003653277622931626,
+      "ks_statistic": 0.016868857311102325,
+      "ks_p_value": 0.038412879202142425,
+      "reference_mean": 14.781227540606583,
+      "current_mean": 14.7617320664394,
+      "reference_median": 15.0,
+      "current_median": 15.0,
+      "reference_missing_rate": 0.0,
+      "current_missing_rate": 0.0,
+      "missing_rate_change": 0.0,
+      "status_psi": "ok",
+      "status_ks": "ok",
+      "status_missing": "ok",
+      "status": "ok",
+      "reasons": [],
+      "bins": [
+        {
+          "lower": null,
+          "upper": 9.0,
+          "reference_count": 1237,
+          "current_count": 1316,
+          "reference_share": 0.08890326290067557,
+          "current_share": 0.09545223761514471
+        },
+        {
+          "lower": 9.0,
+          "upper": 10.0,
+          "reference_count": 687,
+          "current_count": 703,
+          "reference_share": 0.049374730487279,
+          "current_share": 0.05099006310292304
+        },
+        {
+          "lower": 10.0,
+          "upper": 12.0,
+          "reference_count": 1754,
+          "current_count": 1858,
+          "reference_share": 0.12606008336926836,
+          "current_share": 0.13476463335025748
+        },
+        {
+          "lower": 12.0,
+          "upper": 14.0,
+          "reference_count": 1785,
+          "current_count": 1643,
+          "reference_share": 0.12828805519620526,
+          "current_share": 0.1191702328280264
+        },
+        {
+          "lower": 14.0,
+          "upper": 15.0,
+          "reference_count": 978,
+          "current_count": 867,
+          "reference_share": 0.07028891763691246,
+          "current_share": 0.06288532675709001
+        },
+        {
+          "lower": 15.0,
+          "upper": 17.0,
+          "reference_count": 1834,
+          "current_count": 1826,
+          "reference_share": 0.13180968808394422,
+          "current_share": 0.1324436062957859
+        },
+        {
+          "lower": 17.0,
+          "upper": 18.0,
+          "reference_count": 875,
+          "current_count": 865,
+          "reference_share": 0.06288630156676729,
+          "current_share": 0.06274026256618553
+        },
+        {
+          "lower": 18.0,
+          "upper": 20.0,
+          "reference_count": 1721,
+          "current_count": 1603,
+          "reference_share": 0.12368837142446457,
+          "current_share": 0.1162689490099369
+        },
+        {
+          "lower": 20.0,
+          "upper": 21.0,
+          "reference_count": 835,
+          "current_count": 912,
+          "reference_share": 0.06001149920942935,
+          "current_share": 0.0661492710524407
+        },
+        {
+          "lower": 21.0,
+          "upper": null,
+          "reference_count": 2208,
+          "current_count": 2194,
+          "reference_share": 0.1586890901250539,
+          "current_share": 0.15913541742220932
+        },
+        {
+          "lower": null,
+          "upper": null,
+          "missing": true,
+          "reference_count": 0,
+          "current_count": 0,
+          "reference_share": 0.0,
+          "current_share": 0.0
+        }
+      ]
+    },
+    {
+      "feature": "hist_seller_mean_days",
+      "declared_kind": "numeric",
+      "kind": "numeric",
+      "n_reference": 13914,
+      "n_current": 13787,
+      "psi": 0.138922616168528,
+      "ks_statistic": 0.13088295831102026,
+      "ks_p_value": 2.837756283898671e-91,
+      "reference_mean": 12.54371524750775,
+      "current_mean": 13.246809731994711,
+      "reference_median": 12.340356652949243,
+      "current_median": 13.086729464740472,
+      "reference_missing_rate": 0.11578266494178525,
+      "current_missing_rate": 0.1280191484731994,
+      "missing_rate_change": 0.012236483531414141,
+      "status_psi": "warn",
+      "status_ks": "warn",
+      "status_missing": "ok",
+      "status": "warn",
+      "reasons": [
+        "psi warn",
+        "ks warn"
+      ],
+      "bins": [
+        {
+          "lower": null,
+          "upper": 9.372648845591689,
+          "reference_count": 1231,
+          "current_count": 1046,
+          "reference_share": 0.08847204254707489,
+          "current_share": 0.07586857184304055
+        },
+        {
+          "lower": 9.372648845591689,
+          "upper": 10.408680642797322,
+          "reference_count": 1227,
+          "current_count": 882,
+          "reference_share": 0.0881845623113411,
+          "current_share": 0.06397330818887358
+        },
+        {
+          "lower": 10.408680642797322,
+          "upper": 11.290144896299164,
+          "reference_count": 1233,
+          "current_count": 1682,
+          "reference_share": 0.08861578266494179,
+          "current_share": 0.12199898455066367
+        },
+        {
+          "lower": 11.290144896299164,
+          "upper": 11.891158380025335,
+          "reference_count": 1230,
+          "current_count": 784,
+          "reference_share": 0.08840017248814144,
+          "current_share": 0.05686516283455429
+        },
+        {
+          "lower": 11.891158380025335,
+          "upper": 12.340356652949243,
+          "reference_count": 1229,
+          "current_count": 728,
+          "reference_share": 0.08832830242920799,
+          "current_share": 0.05280336548922898
+        },
+        {
+          "lower": 12.340356652949243,
+          "upper": 12.888104725860485,
+          "reference_count": 1232,
+          "current_count": 587,
+          "reference_share": 0.08854391260600834,
+          "current_share": 0.04257634003046348
+        },
+        {
+          "lower": 12.888104725860485,
+          "upper": 13.65318171007894,
+          "reference_count": 1230,
+          "current_count": 1293,
+          "reference_share": 0.08840017248814144,
+          "current_share": 0.09378399941974323
+        },
+        {
+          "lower": 13.65318171007894,
+          "upper": 14.392567680209886,
+          "reference_count": 1230,
+          "current_count": 1177,
+          "reference_share": 0.08840017248814144,
+          "current_share": 0.08537027634728367
+        },
+        {
+          "lower": 14.392567680209886,
+          "upper": 15.68461631944445,
+          "reference_count": 1230,
+          "current_count": 1642,
+          "reference_share": 0.08840017248814144,
+          "current_share": 0.11909770073257417
+        },
+        {
+          "lower": 15.68461631944445,
+          "upper": null,
+          "reference_count": 1231,
+          "current_count": 2201,
+          "reference_share": 0.08847204254707489,
+          "current_share": 0.159643142090375
+        },
+        {
+          "lower": null,
+          "upper": null,
+          "missing": true,
+          "reference_count": 1611,
+          "current_count": 1765,
+          "reference_share": 0.11578266494178525,
+          "current_share": 0.1280191484731994
+        }
+      ]
+    },
+    {
+      "feature": "hist_seller_late_rate",
+      "declared_kind": "numeric",
+      "kind": "numeric",
+      "n_reference": 13914,
+      "n_current": 13787,
+      "psi": 0.3409795491559486,
+      "ks_statistic": 0.26952635116526785,
+      "ks_p_value": 0.0,
+      "reference_mean": 0.04787387551377351,
+      "current_mean": 0.07991632631536447,
+      "reference_median": 0.0410958904109589,
+      "current_median": 0.06666666666666667,
+      "reference_missing_rate": 0.11578266494178525,
+      "current_missing_rate": 0.1280191484731994,
+      "missing_rate_change": 0.012236483531414141,
+      "status_psi": "alert",
+      "status_ks": "alert",
+      "status_missing": "ok",
+      "status": "alert",
+      "reasons": [
+        "psi alert",
+        "ks alert"
+      ],
+      "bins": [
+        {
+          "lower": null,
+          "upper": 0.0,
+          "reference_count": 0,
+          "current_count": 0,
+          "reference_share": 0.0,
+          "current_share": 0.0
+        },
+        {
+          "lower": 0.0,
+          "upper": 0.022900763358778626,
+          "reference_count": 3682,
+          "current_count": 1870,
+          "reference_share": 0.26462555699295676,
+          "current_share": 0.13563501849568435
+        },
+        {
+          "lower": 0.022900763358778626,
+          "upper": 0.032758620689655175,
+          "reference_count": 1238,
+          "current_count": 623,
+          "reference_share": 0.08897513295960903,
+          "current_share": 0.04518749546674403
+        },
+        {
+          "lower": 0.032758620689655175,
+          "upper": 0.0410958904109589,
+          "reference_count": 1224,
+          "current_count": 614,
+          "reference_share": 0.08796895213454076,
+          "current_share": 0.0445347066076739
+        },
+        {
+          "lower": 0.0410958904109589,
+          "upper": 0.04815864022662889,
+          "reference_count": 1235,
+          "current_count": 986,
+          "reference_share": 0.08875952278280869,
+          "current_share": 0.07151664611590629
+        },
+        {
+          "lower": 0.04815864022662889,
+          "upper": 0.05813953488372093,
+          "reference_count": 1232,
+          "current_count": 1170,
+          "reference_share": 0.08854391260600834,
+          "current_share": 0.084862551679118
+        },
+        {
+          "lower": 0.05813953488372093,
+          "upper": 0.075,
+          "reference_count": 1220,
+          "current_count": 1528,
+          "reference_share": 0.08768147189880696,
+          "current_share": 0.11082904185101908
+        },
+        {
+          "lower": 0.075,
+          "upper": 0.1,
+          "reference_count": 1217,
+          "current_count": 1703,
+          "reference_share": 0.08746586172200661,
+          "current_share": 0.12352215855516066
+        },
+        {
+          "lower": 0.1,
+          "upper": null,
+          "reference_count": 1255,
+          "current_count": 3528,
+          "reference_share": 0.09019692396147765,
+          "current_share": 0.2558932327554943
+        },
+        {
+          "lower": null,
+          "upper": null,
+          "missing": true,
+          "reference_count": 1611,
+          "current_count": 1765,
+          "reference_share": 0.11578266494178525,
+          "current_share": 0.1280191484731994
+        }
+      ]
+    },
+    {
+      "feature": "hist_seller_low_rate",
+      "declared_kind": "numeric",
+      "kind": "numeric",
+      "n_reference": 13914,
+      "n_current": 13787,
+      "psi": 0.1465900405130479,
+      "ks_statistic": 0.1665162823595424,
+      "ks_p_value": 8.038361243122477e-147,
+      "reference_mean": 0.1146369649510191,
+      "current_mean": 0.14215432411504392,
+      "reference_median": 0.10833333333333334,
+      "current_median": 0.1296870344926693,
+      "reference_missing_rate": 0.12217910018686215,
+      "current_missing_rate": 0.13367665191847392,
+      "missing_rate_change": 0.011497551731611766,
+      "status_psi": "warn",
+      "status_ks": "warn",
+      "status_missing": "ok",
+      "status": "warn",
+      "reasons": [
+        "psi warn",
+        "ks warn"
+      ],
+      "bins": [
+        {
+          "lower": null,
+          "upper": 0.02857142857142857,
+          "reference_count": 1221,
+          "current_count": 737,
+          "reference_share": 0.0877533419577404,
+          "current_share": 0.053456154348299124
+        },
+        {
+          "lower": 0.02857142857142857,
+          "upper": 0.06666666666666667,
+          "reference_count": 1196,
+          "current_count": 748,
+          "reference_share": 0.0859565904844042,
+          "current_share": 0.05425400739827373
+        },
+        {
+          "lower": 0.06666666666666667,
+          "upper": 0.08018867924528301,
+          "reference_count": 1246,
+          "current_count": 587,
+          "reference_share": 0.08955009343107662,
+          "current_share": 0.04257634003046348
+        },
+        {
+          "lower": 0.08018867924528301,
+          "upper": 0.0945945945945946,
+          "reference_count": 1209,
+          "current_count": 939,
+          "reference_share": 0.08689090125053903,
+          "current_share": 0.06810763762965112
+        },
+        {
+          "lower": 0.0945945945945946,
+          "upper": 0.10833333333333334,
+          "reference_count": 1229,
+          "current_count": 1368,
+          "reference_share": 0.08832830242920799,
+          "current_share": 0.09922390657866106
+        },
+        {
+          "lower": 0.10833333333333334,
+          "upper": 0.12407862407862408,
+          "reference_count": 1224,
+          "current_count": 1309,
+          "reference_share": 0.08796895213454076,
+          "current_share": 0.09494451294697903
+        },
+        {
+          "lower": 0.12407862407862408,
+          "upper": 0.13636363636363635,
+          "reference_count": 1194,
+          "current_count": 753,
+          "reference_share": 0.0858128503665373,
+          "current_share": 0.05461666787553492
+        },
+        {
+          "lower": 0.13636363636363635,
+          "upper": 0.15384615384615385,
+          "reference_count": 1243,
+          "current_count": 1660,
+          "reference_share": 0.08933448325427627,
+          "current_share": 0.12040327845071444
+        },
+        {
+          "lower": 0.15384615384615385,
+          "upper": 0.2,
+          "reference_count": 1216,
+          "current_count": 1708,
+          "reference_share": 0.08739399166307317,
+          "current_share": 0.12388481903242185
+        },
+        {
+          "lower": 0.2,
+          "upper": null,
+          "reference_count": 1236,
+          "current_count": 2135,
+          "reference_share": 0.08883139284174213,
+          "current_share": 0.15485602379052732
+        },
+        {
+          "lower": null,
+          "upper": null,
+          "missing": true,
+          "reference_count": 1700,
+          "current_count": 1843,
+          "reference_share": 0.12217910018686215,
+          "current_share": 0.13367665191847392
+        }
+      ]
+    },
+    {
+      "feature": "hist_seller_n_prior",
+      "declared_kind": "numeric",
+      "kind": "numeric",
+      "n_reference": 13914,
+      "n_current": 13787,
+      "psi": 0.057534373065614416,
+      "ks_statistic": 0.0645077853878614,
+      "ks_p_value": 1.6985584075547473e-25,
+      "reference_mean": 186.2636193761679,
+      "current_mean": 227.49858562413868,
+      "reference_median": 67.0,
+      "current_median": 70.0,
+      "reference_missing_rate": 0.0,
+      "current_missing_rate": 0.0,
+      "missing_rate_change": 0.0,
+      "status_psi": "ok",
+      "status_ks": "ok",
+      "status_missing": "ok",
+      "status": "ok",
+      "reasons": [],
+      "bins": [
+        {
+          "lower": null,
+          "upper": 3.0,
+          "reference_count": 1223,
+          "current_count": 1290,
+          "reference_share": 0.0878970820756073,
+          "current_share": 0.09356640313338653
+        },
+        {
+          "lower": 3.0,
+          "upper": 12.0,
+          "reference_count": 1485,
+          "current_count": 1593,
+          "reference_share": 0.10672703751617077,
+          "current_share": 0.11554362805541452
+        },
+        {
+          "lower": 12.0,
+          "upper": 24.0,
+          "reference_count": 1461,
+          "current_count": 1181,
+          "reference_share": 0.10500215610176801,
+          "current_share": 0.08566040472909263
+        },
+        {
+          "lower": 24.0,
+          "upper": 41.0,
+          "reference_count": 1336,
+          "current_count": 1266,
+          "reference_share": 0.09601839873508697,
+          "current_share": 0.09182563284253283
+        },
+        {
+          "lower": 41.0,
+          "upper": 67.0,
+          "reference_count": 1415,
+          "current_count": 1405,
+          "reference_share": 0.10169613339082938,
+          "current_share": 0.10190759411039385
+        },
+        {
+          "lower": 67.0,
+          "upper": 116.0,
+          "reference_count": 1410,
+          "current_count": 1611,
+          "reference_share": 0.10133678309616213,
+          "current_share": 0.1168492057735548
+        },
+        {
+          "lower": 116.0,
+          "upper": 195.0,
+          "reference_count": 1404,
+          "current_count": 1299,
+          "reference_share": 0.10090556274256145,
+          "current_share": 0.09421919199245667
+        },
+        {
+          "lower": 195.0,
+          "upper": 295.0,
+          "reference_count": 1382,
+          "current_count": 879,
+          "reference_share": 0.09932442144602559,
+          "current_share": 0.06375571190251686
+        },
+        {
+          "lower": 295.0,
+          "upper": 544.7000000000007,
+          "reference_count": 1406,
+          "current_count": 1066,
+          "reference_share": 0.10104930286042835,
+          "current_share": 0.0773192137520853
+        },
+        {
+          "lower": 544.7000000000007,
+          "upper": null,
+          "reference_count": 1392,
+          "current_count": 2197,
+          "reference_share": 0.10004312203536007,
+          "current_share": 0.15935301370856603
+        },
+        {
+          "lower": null,
+          "upper": null,
+          "missing": true,
+          "reference_count": 0,
+          "current_count": 0,
+          "reference_share": 0.0,
+          "current_share": 0.0
+        }
+      ]
+    },
+    {
+      "feature": "hist_seller_orders_placed",
+      "declared_kind": "numeric",
+      "kind": "numeric",
+      "n_reference": 13914,
+      "n_current": 13787,
+      "psi": 0.05528858247678362,
+      "ks_statistic": 0.06045621051193262,
+      "ks_p_value": 1.9136195255743224e-22,
+      "reference_mean": 212.47994825355758,
+      "current_mean": 252.34409226082542,
+      "reference_median": 80.0,
+      "current_median": 84.0,
+      "reference_missing_rate": 0.0,
+      "current_missing_rate": 0.0,
+      "missing_rate_change": 0.0,
+      "status_psi": "ok",
+      "status_ks": "ok",
+      "status_missing": "ok",
+      "status": "ok",
+      "reasons": [],
+      "bins": [
+        {
+          "lower": null,
+          "upper": 6.0,
+          "reference_count": 1257,
+          "current_count": 1536,
+          "reference_share": 0.09034066407934455,
+          "current_share": 0.11140929861463697
+        },
+        {
+          "lower": 6.0,
+          "upper": 17.0,
+          "reference_count": 1446,
+          "current_count": 1457,
+          "reference_share": 0.10392410521776628,
+          "current_share": 0.1056792630739102
+        },
+        {
+          "lower": 17.0,
+          "upper": 31.0,
+          "reference_count": 1409,
+          "current_count": 1239,
+          "reference_share": 0.10126491303722869,
+          "current_share": 0.0898672662653224
+        },
+        {
+          "lower": 31.0,
+          "upper": 52.0,
+          "reference_count": 1438,
+          "current_count": 1290,
+          "reference_share": 0.1033491447462987,
+          "current_share": 0.09356640313338653
+        },
+        {
+          "lower": 52.0,
+          "upper": 80.0,
+          "reference_count": 1377,
+          "current_count": 1220,
+          "reference_share": 0.09896507115135834,
+          "current_share": 0.08848915645172989
+        },
+        {
+          "lower": 80.0,
+          "upper": 136.0,
+          "reference_count": 1416,
+          "current_count": 1692,
+          "reference_share": 0.10176800344976283,
+          "current_share": 0.12272430550518605
+        },
+        {
+          "lower": 136.0,
+          "upper": 229.10000000000036,
+          "reference_count": 1397,
+          "current_count": 1201,
+          "reference_share": 0.10040247233002732,
+          "current_share": 0.08711104663813737
+        },
+        {
+          "lower": 229.10000000000036,
+          "upper": 341.0,
+          "reference_count": 1381,
+          "current_count": 907,
+          "reference_share": 0.09925255138709213,
+          "current_share": 0.06578661057517951
+        },
+        {
+          "lower": 341.0,
+          "upper": 629.0,
+          "reference_count": 1399,
+          "current_count": 1115,
+          "reference_share": 0.1005462124478942,
+          "current_share": 0.08087328642924495
+        },
+        {
+          "lower": 629.0,
+          "upper": null,
+          "reference_count": 1394,
+          "current_count": 2130,
+          "reference_share": 0.10018686215322696,
+          "current_share": 0.15449336331326613
+        },
+        {
+          "lower": null,
+          "upper": null,
+          "missing": true,
+          "reference_count": 0,
+          "current_count": 0,
+          "reference_share": 0.0,
+          "current_share": 0.0
+        }
+      ]
+    },
+    {
+      "feature": "sys_trailing_late_rate",
+      "declared_kind": "numeric",
+      "kind": "numeric",
+      "n_reference": 13914,
+      "n_current": 13787,
+      "psi": 1.9453747238575207,
+      "ks_statistic": 0.42119387829114385,
+      "ks_p_value": 0.0,
+      "reference_mean": 0.08861056828617464,
+      "current_mean": 0.13235320517356416,
+      "reference_median": 0.05857142857142857,
+      "current_median": 0.1441543700340522,
+      "reference_missing_rate": 0.0,
+      "current_missing_rate": 0.0,
+      "missing_rate_change": 0.0,
+      "status_psi": "alert",
+      "status_ks": "alert",
+      "status_missing": "ok",
+      "status": "alert",
+      "reasons": [
+        "psi alert",
+        "ks alert"
+      ],
+      "bins": [
+        {
+          "lower": null,
+          "upper": 0.038317757009345796,
+          "reference_count": 1390,
+          "current_count": 0,
+          "reference_share": 0.09989938191749317,
+          "current_share": 0.0
+        },
+        {
+          "lower": 0.038317757009345796,
+          "upper": 0.04428201108704561,
+          "reference_count": 1393,
+          "current_count": 487,
+          "reference_share": 0.10011499209429352,
+          "current_share": 0.03532313048523972
+        },
+        {
+          "lower": 0.04428201108704561,
+          "upper": 0.04898119122257053,
+          "reference_count": 1389,
+          "current_count": 730,
+          "reference_share": 0.09982751185855972,
+          "current_share": 0.05294842968013346
+        },
+        {
+          "lower": 0.04898119122257053,
+          "upper": 0.05276397404450536,
+          "reference_count": 1394,
+          "current_count": 529,
+          "reference_share": 0.10018686215322696,
+          "current_share": 0.0383694784942337
+        },
+        {
+          "lower": 0.05276397404450536,
+          "upper": 0.05857142857142857,
+          "reference_count": 1389,
+          "current_count": 528,
+          "reference_share": 0.09982751185855972,
+          "current_share": 0.03829694639878146
+        },
+        {
+          "lower": 0.05857142857142857,
+          "upper": 0.09474768280123584,
+          "reference_count": 1392,
+          "current_count": 2701,
+          "reference_share": 0.10004312203536007,
+          "current_share": 0.1959091898164938
+        },
+        {
+          "lower": 0.09474768280123584,
+          "upper": 0.13841780191367195,
+          "reference_count": 1393,
+          "current_count": 1863,
+          "reference_share": 0.10011499209429352,
+          "current_share": 0.13512729382751867
+        },
+        {
+          "lower": 0.13841780191367195,
+          "upper": 0.1540971321481565,
+          "reference_count": 1391,
+          "current_count": 593,
+          "reference_share": 0.09997125197642662,
+          "current_share": 0.0430115326031769
+        },
+        {
+          "lower": 0.1540971321481565,
+          "upper": 0.16001679966400673,
+          "reference_count": 1388,
+          "current_count": 72,
+          "reference_share": 0.09975564179962627,
+          "current_share": 0.005222310872561108
+        },
+        {
+          "lower": 0.16001679966400673,
+          "upper": null,
+          "reference_count": 1395,
+          "current_count": 6284,
+          "reference_share": 0.10025873221216042,
+          "current_share": 0.4557916878218612
+        },
+        {
+          "lower": null,
+          "upper": null,
+          "missing": true,
+          "reference_count": 0,
+          "current_count": 0,
+          "reference_share": 0.0,
+          "current_share": 0.0
+        }
+      ]
+    },
+    {
+      "feature": "sys_trailing_log_days",
+      "declared_kind": "numeric",
+      "kind": "numeric",
+      "n_reference": 13914,
+      "n_current": 13787,
+      "psi": 4.466208953744356,
+      "ks_statistic": 0.5288291517178039,
+      "ks_p_value": 0.0,
+      "reference_mean": 2.6091008490539114,
+      "current_mean": 2.476036522046865,
+      "reference_median": 2.597082953959352,
+      "current_median": 2.4829216583511875,
+      "reference_missing_rate": 0.0,
+      "current_missing_rate": 0.0,
+      "missing_rate_change": 0.0,
+      "status_psi": "alert",
+      "status_ks": "alert",
+      "status_missing": "ok",
+      "status": "alert",
+      "reasons": [
+        "psi alert",
+        "ks alert"
+      ],
+      "bins": [
+        {
+          "lower": null,
+          "upper": 2.501989449743333,
+          "reference_count": 1392,
+          "current_count": 7488,
+          "reference_share": 0.10004312203536007,
+          "current_share": 0.5431203307463552
+        },
+        {
+          "lower": 2.501989449743333,
+          "upper": 2.508512216258513,
+          "reference_count": 1391,
+          "current_count": 64,
+          "reference_share": 0.09997125197642662,
+          "current_share": 0.004642054108943207
+        },
+        {
+          "lower": 2.508512216258513,
+          "upper": 2.5225577201341918,
+          "reference_count": 1391,
+          "current_count": 427,
+          "reference_share": 0.09997125197642662,
+          "current_share": 0.030971204758105463
+        },
+        {
+          "lower": 2.5225577201341918,
+          "upper": 2.5587139740480294,
+          "reference_count": 1386,
+          "current_count": 549,
+          "reference_share": 0.09961190168175937,
+          "current_share": 0.03982012040327845
+        },
+        {
+          "lower": 2.5587139740480294,
+          "upper": 2.597082953959352,
+          "reference_count": 1396,
+          "current_count": 2307,
+          "reference_share": 0.10033060227109386,
+          "current_share": 0.16733154420831217
+        },
+        {
+          "lower": 2.597082953959352,
+          "upper": 2.6275823305612307,
+          "reference_count": 1391,
+          "current_count": 2952,
+          "reference_share": 0.09997125197642662,
+          "current_share": 0.21411474577500544
+        },
+        {
+          "lower": 2.6275823305612307,
+          "upper": 2.6386975165525137,
+          "reference_count": 1390,
+          "current_count": 0,
+          "reference_share": 0.09989938191749317,
+          "current_share": 0.0
+        },
+        {
+          "lower": 2.6386975165525137,
+          "upper": 2.7264648108929586,
+          "reference_count": 1390,
+          "current_count": 0,
+          "reference_share": 0.09989938191749317,
+          "current_share": 0.0
+        },
+        {
+          "lower": 2.7264648108929586,
+          "upper": 2.7578926800295505,
+          "reference_count": 1395,
+          "current_count": 0,
+          "reference_share": 0.10025873221216042,
+          "current_share": 0.0
+        },
+        {
+          "lower": 2.7578926800295505,
+          "upper": null,
+          "reference_count": 1392,
+          "current_count": 0,
+          "reference_share": 0.10004312203536007,
+          "current_share": 0.0
+        },
+        {
+          "lower": null,
+          "upper": null,
+          "missing": true,
+          "reference_count": 0,
+          "current_count": 0,
+          "reference_share": 0.0,
+          "current_share": 0.0
+        }
+      ]
+    },
+    {
+      "feature": "state_trailing_late_rate",
+      "declared_kind": "numeric",
+      "kind": "numeric",
+      "n_reference": 13914,
+      "n_current": 13787,
+      "psi": 0.5879954812533749,
+      "ks_statistic": 0.32646043078637593,
+      "ks_p_value": 0.0,
+      "reference_mean": 0.08822552714421641,
+      "current_mean": 0.13961893730282887,
+      "reference_median": 0.05982905982905983,
+      "current_median": 0.10327132777421424,
+      "reference_missing_rate": 0.019548656029897943,
+      "current_missing_rate": 0.01552186842677885,
+      "missing_rate_change": -0.004026787603119093,
+      "status_psi": "alert",
+      "status_ks": "alert",
+      "status_missing": "ok",
+      "status": "alert",
+      "reasons": [
+        "psi alert",
+        "ks alert"
+      ],
+      "bins": [
+        {
+          "lower": null,
+          "upper": 0.027706017048139474,
+          "reference_count": 1365,
+          "current_count": 1620,
+          "reference_share": 0.09810263044415696,
+          "current_share": 0.11750199463262494
+        },
+        {
+          "lower": 0.027706017048139474,
+          "upper": 0.03008130081300813,
+          "reference_count": 1363,
+          "current_count": 266,
+          "reference_share": 0.09795889032629007,
+          "current_share": 0.019293537390295205
+        },
+        {
+          "lower": 0.03008130081300813,
+          "upper": 0.03442689347914135,
+          "reference_count": 1353,
+          "current_count": 389,
+          "reference_share": 0.09724018973695558,
+          "current_share": 0.028214985130920432
+        },
+        {
+          "lower": 0.03442689347914135,
+          "upper": 0.046511627906976744,
+          "reference_count": 1372,
+          "current_count": 730,
+          "reference_share": 0.0986057208566911,
+          "current_share": 0.05294842968013346
+        },
+        {
+          "lower": 0.046511627906976744,
+          "upper": 0.05982905982905983,
+          "reference_count": 1362,
+          "current_count": 651,
+          "reference_share": 0.09788702026735661,
+          "current_share": 0.047218394139406684
+        },
+        {
+          "lower": 0.05982905982905983,
+          "upper": 0.06857142857142857,
+          "reference_count": 1357,
+          "current_count": 462,
+          "reference_share": 0.09752766997268937,
+          "current_share": 0.033509828098933776
+        },
+        {
+          "lower": 0.06857142857142857,
+          "upper": 0.09025270758122744,
+          "reference_count": 1376,
+          "current_count": 1155,
+          "reference_share": 0.0988932010924249,
+          "current_share": 0.08377457024733445
+        },
+        {
+          "lower": 0.09025270758122744,
+          "upper": 0.12956125240652558,
+          "reference_count": 1365,
+          "current_count": 3011,
+          "reference_share": 0.09810263044415696,
+          "current_share": 0.21839413940668745
+        },
+        {
+          "lower": 0.12956125240652558,
+          "upper": 0.20207253886010362,
+          "reference_count": 1363,
+          "current_count": 2093,
+          "reference_share": 0.09795889032629007,
+          "current_share": 0.15180967578153332
+        },
+        {
+          "lower": 0.20207253886010362,
+          "upper": null,
+          "reference_count": 1366,
+          "current_count": 3196,
+          "reference_share": 0.09817450050309041,
+          "current_share": 0.2318125770653514
+        },
+        {
+          "lower": null,
+          "upper": null,
+          "missing": true,
+          "reference_count": 272,
+          "current_count": 214,
+          "reference_share": 0.019548656029897943,
+          "current_share": 0.01552186842677885
+        }
+      ]
+    },
+    {
+      "feature": "weight_incomplete",
+      "declared_kind": "binary",
+      "kind": "categorical",
+      "n_reference": 13914,
+      "n_current": 13787,
+      "n_levels": 1,
+      "psi": 0.0,
+      "total_variation": 0.0,
+      "js_distance": 0.0,
+      "new_levels": [],
+      "new_level_share_of_current": 0.0,
+      "reference_missing_rate": 0.0,
+      "current_missing_rate": 0.0,
+      "levels": [
+        {
+          "level": "0",
+          "reference_share": 1.0,
+          "current_share": 1.0
+        }
+      ],
+      "top_changes": [
+        {
+          "level": "0",
+          "reference_share": 1.0,
+          "current_share": 1.0
+        }
+      ],
+      "status_psi": "ok",
+      "status_new_levels": "ok",
+      "status_missing": "ok",
+      "status": "ok",
+      "reasons": []
+    },
+    {
+      "feature": "same_state",
+      "declared_kind": "binary",
+      "kind": "categorical",
+      "n_reference": 13914,
+      "n_current": 13787,
+      "n_levels": 2,
+      "psi": 0.013906304352788161,
+      "total_variation": 0.05689095619435722,
+      "js_distance": 0.050063185258275245,
+      "new_levels": [],
+      "new_level_share_of_current": 0.0,
+      "reference_missing_rate": 0.0,
+      "current_missing_rate": 0.0,
+      "levels": [
+        {
+          "level": "0.0",
+          "reference_share": 0.6586172200661204,
+          "current_share": 0.6017262638717632
+        },
+        {
+          "level": "1.0",
+          "reference_share": 0.34138277993387955,
+          "current_share": 0.39827373612823674
+        }
+      ],
+      "top_changes": [
+        {
+          "level": "0.0",
+          "reference_share": 0.6586172200661204,
+          "current_share": 0.6017262638717632
+        },
+        {
+          "level": "1.0",
+          "reference_share": 0.34138277993387955,
+          "current_share": 0.39827373612823674
+        }
+      ],
+      "status_psi": "ok",
+      "status_new_levels": "ok",
+      "status_missing": "ok",
+      "status": "ok",
+      "reasons": []
+    },
+    {
+      "feature": "distance_missing",
+      "declared_kind": "binary",
+      "kind": "categorical",
+      "n_reference": 13914,
+      "n_current": 13787,
+      "n_levels": 2,
+      "psi": 1.8347491807035872e-06,
+      "total_variation": 9.73975615516146e-05,
+      "js_distance": 0.0005791920162100465,
+      "new_levels": [],
+      "new_level_share_of_current": 0.0,
+      "reference_missing_rate": 0.0,
+      "current_missing_rate": 0.0,
+      "levels": [
+        {
+          "level": "0",
+          "reference_share": 0.9948253557567918,
+          "current_share": 0.9949227533183433
+        },
+        {
+          "level": "1",
+          "reference_share": 0.00517464424320828,
+          "current_share": 0.005077246681656633
+        }
+      ],
+      "top_changes": [
+        {
+          "level": "1",
+          "reference_share": 0.00517464424320828,
+          "current_share": 0.005077246681656633
+        },
+        {
+          "level": "0",
+          "reference_share": 0.9948253557567918,
+          "current_share": 0.9949227533183433
+        }
+      ],
+      "status_psi": "ok",
+      "status_new_levels": "ok",
+      "status_missing": "ok",
+      "status": "ok",
+      "reasons": []
+    },
+    {
+      "feature": "hist_seller_delivery_missing",
+      "declared_kind": "binary",
+      "kind": "categorical",
+      "n_reference": 13914,
+      "n_current": 13787,
+      "n_levels": 2,
+      "psi": 0.001399443509845682,
+      "total_variation": 0.012236483531414148,
+      "js_distance": 0.01588561410200918,
+      "new_levels": [],
+      "new_level_share_of_current": 0.0,
+      "reference_missing_rate": 0.0,
+      "current_missing_rate": 0.0,
+      "levels": [
+        {
+          "level": "0",
+          "reference_share": 0.8842173350582148,
+          "current_share": 0.8719808515268006
+        },
+        {
+          "level": "1",
+          "reference_share": 0.11578266494178525,
+          "current_share": 0.1280191484731994
+        }
+      ],
+      "top_changes": [
+        {
+          "level": "0",
+          "reference_share": 0.8842173350582148,
+          "current_share": 0.8719808515268006
+        },
+        {
+          "level": "1",
+          "reference_share": 0.11578266494178525,
+          "current_share": 0.1280191484731994
+        }
+      ],
+      "status_psi": "ok",
+      "status_new_levels": "ok",
+      "status_missing": "ok",
+      "status": "ok",
+      "reasons": []
+    },
+    {
+      "feature": "hist_seller_review_missing",
+      "declared_kind": "binary",
+      "kind": "categorical",
+      "n_reference": 13914,
+      "n_current": 13787,
+      "n_levels": 2,
+      "psi": 0.001185296723948332,
+      "total_variation": 0.011497551731611738,
+      "js_distance": 0.014620183695357015,
+      "new_levels": [],
+      "new_level_share_of_current": 0.0,
+      "reference_missing_rate": 0.0,
+      "current_missing_rate": 0.0,
+      "levels": [
+        {
+          "level": "0",
+          "reference_share": 0.8778208998131378,
+          "current_share": 0.8663233480815261
+        },
+        {
+          "level": "1",
+          "reference_share": 0.12217910018686215,
+          "current_share": 0.13367665191847392
+        }
+      ],
+      "top_changes": [
+        {
+          "level": "1",
+          "reference_share": 0.12217910018686215,
+          "current_share": 0.13367665191847392
+        },
+        {
+          "level": "0",
+          "reference_share": 0.8778208998131378,
+          "current_share": 0.8663233480815261
+        }
+      ],
+      "status_psi": "ok",
+      "status_new_levels": "ok",
+      "status_missing": "ok",
+      "status": "ok",
+      "reasons": []
+    },
+    {
+      "feature": "sys_missing",
+      "declared_kind": "binary",
+      "kind": "categorical",
+      "n_reference": 13914,
+      "n_current": 13787,
+      "n_levels": 1,
+      "psi": 0.0,
+      "total_variation": 0.0,
+      "js_distance": 0.0,
+      "new_levels": [],
+      "new_level_share_of_current": 0.0,
+      "reference_missing_rate": 0.0,
+      "current_missing_rate": 0.0,
+      "levels": [
+        {
+          "level": "0",
+          "reference_share": 1.0,
+          "current_share": 1.0
+        }
+      ],
+      "top_changes": [
+        {
+          "level": "0",
+          "reference_share": 1.0,
+          "current_share": 1.0
+        }
+      ],
+      "status_psi": "ok",
+      "status_new_levels": "ok",
+      "status_missing": "ok",
+      "status": "ok",
+      "reasons": []
+    },
+    {
+      "feature": "state_missing",
+      "declared_kind": "binary",
+      "kind": "categorical",
+      "n_reference": 13914,
+      "n_current": 13787,
+      "n_levels": 2,
+      "psi": 0.000943165574942039,
+      "total_variation": 0.004026787603119118,
+      "js_distance": 0.013042388265947235,
+      "new_levels": [],
+      "new_level_share_of_current": 0.0,
+      "reference_missing_rate": 0.0,
+      "current_missing_rate": 0.0,
+      "levels": [
+        {
+          "level": "0",
+          "reference_share": 0.980451343970102,
+          "current_share": 0.9844781315732212
+        },
+        {
+          "level": "1",
+          "reference_share": 0.019548656029897943,
+          "current_share": 0.01552186842677885
+        }
+      ],
+      "top_changes": [
+        {
+          "level": "0",
+          "reference_share": 0.980451343970102,
+          "current_share": 0.9844781315732212
+        },
+        {
+          "level": "1",
+          "reference_share": 0.019548656029897943,
+          "current_share": 0.01552186842677885
+        }
+      ],
+      "status_psi": "ok",
+      "status_new_levels": "ok",
+      "status_missing": "ok",
+      "status": "ok",
+      "reasons": []
+    },
+    {
+      "feature": "category_primary",
+      "declared_kind": "categorical",
+      "kind": "categorical",
+      "n_reference": 13914,
+      "n_current": 13787,
+      "n_levels": 70,
+      "psi": 0.13526305472916922,
+      "total_variation": 0.1418835381012286,
+      "js_distance": 0.15508810949110152,
+      "new_levels": [
+        "arts_and_craftmanship",
+        "cds_dvds_musicals"
+      ],
+      "new_level_share_of_current": 0.00021759628635671283,
+      "reference_missing_rate": 0.0,
+      "current_missing_rate": 0.0,
+      "levels": [
+        {
+          "level": "bed_bath_table",
+          "reference_share": 0.09249676584734799,
+          "current_share": 0.08732864292449409
+        },
+        {
+          "level": "health_beauty",
+          "reference_share": 0.08466292942360212,
+          "current_share": 0.09436425618336114
+        },
+        {
+          "level": "computers_accessories",
+          "reference_share": 0.09989938191749317,
+          "current_share": 0.06426343657068252
+        },
+        {
+          "level": "sports_leisure",
+          "reference_share": 0.08358487853960041,
+          "current_share": 0.07079132516138391
+        },
+        {
+          "level": "watches_gifts",
+          "reference_share": 0.047003018542475204,
+          "current_share": 0.0773192137520853
+        },
+        {
+          "level": "furniture_decor",
+          "reference_share": 0.0579991375592928,
+          "current_share": 0.06622180314789294
+        },
+        {
+          "level": "housewares",
+          "reference_share": 0.04750610895500934,
+          "current_share": 0.06571407847972728
+        },
+        {
+          "level": "auto",
+          "reference_share": 0.039241052177662786,
+          "current_share": 0.04591281642126641
+        },
+        {
+          "level": "telephony",
+          "reference_share": 0.048799770015811414,
+          "current_share": 0.03532313048523972
+        },
+        {
+          "level": "electronics",
+          "reference_share": 0.04470317665660486,
+          "current_share": 0.030826140567200986
+        },
+        {
+          "level": "garden_tools",
+          "reference_share": 0.031263475636050024,
+          "current_share": 0.033147167621672594
+        },
+        {
+          "level": "cool_stuff",
+          "reference_share": 0.03349144746298692,
+          "current_share": 0.025966490171901065
+        },
+        {
+          "level": "baby",
+          "reference_share": 0.026807531982176225,
+          "current_share": 0.03176905780808008
+        },
+        {
+          "level": "stationery",
+          "reference_share": 0.037444300704326576,
+          "current_share": 0.01820555595851164
+        },
+        {
+          "level": "perfumery",
+          "reference_share": 0.029322984044846918,
+          "current_share": 0.024443316167404076
+        },
+        {
+          "level": "toys",
+          "reference_share": 0.021201667385367256,
+          "current_share": 0.029665627039965184
+        },
+        {
+          "level": "pet_shop",
+          "reference_share": 0.011930429782952423,
+          "current_share": 0.020236454631174294
+        },
+        {
+          "level": "fashion_bags_accessories",
+          "reference_share": 0.015667672847491734,
+          "current_share": 0.014433886994995286
+        },
+        {
+          "level": "unknown",
+          "reference_share": 0.02105792726750036,
+          "current_share": 0.007760934213389425
+        },
+        {
+          "level": "office_furniture",
+          "reference_share": 0.012792870490153803,
+          "current_share": 0.012257924131428156
+        }
+      ],
+      "top_changes": [
+        {
+          "level": "computers_accessories",
+          "reference_share": 0.09989938191749317,
+          "current_share": 0.06426343657068252
+        },
+        {
+          "level": "watches_gifts",
+          "reference_share": 0.047003018542475204,
+          "current_share": 0.0773192137520853
+        },
+        {
+          "level": "stationery",
+          "reference_share": 0.037444300704326576,
+          "current_share": 0.01820555595851164
+        },
+        {
+          "level": "housewares",
+          "reference_share": 0.04750610895500934,
+          "current_share": 0.06571407847972728
+        },
+        {
+          "level": "electronics",
+          "reference_share": 0.04470317665660486,
+          "current_share": 0.030826140567200986
+        }
+      ],
+      "status_psi": "warn",
+      "status_new_levels": "ok",
+      "status_missing": "ok",
+      "status": "warn",
+      "reasons": [
+        "psi warn"
+      ]
+    },
+    {
+      "feature": "customer_state",
+      "declared_kind": "categorical",
+      "kind": "categorical",
+      "n_reference": 13914,
+      "n_current": 13787,
+      "n_levels": 27,
+      "psi": 0.011170589972214035,
+      "total_variation": 0.04462292427702404,
+      "js_distance": 0.0449738530683709,
+      "new_levels": [],
+      "new_level_share_of_current": 0.0,
+      "reference_missing_rate": 0.0,
+      "current_missing_rate": 0.0,
+      "levels": [
+        {
+          "level": "SP",
+          "reference_share": 0.41037803650998994,
+          "current_share": 0.4535431928628418
+        },
+        {
+          "level": "RJ",
+          "reference_share": 0.12958171625700732,
+          "current_share": 0.12069340683252339
+        },
+        {
+          "level": "MG",
+          "reference_share": 0.11930429782952422,
+          "current_share": 0.11206208747370712
+        },
+        {
+          "level": "RS",
+          "reference_share": 0.053255713669685206,
+          "current_share": 0.05077246681656633
+        },
+        {
+          "level": "PR",
+          "reference_share": 0.05124335201954865,
+          "current_share": 0.05055487053020962
+        },
+        {
+          "level": "SC",
+          "reference_share": 0.040965933592065545,
+          "current_share": 0.03430768114890839
+        },
+        {
+          "level": "BA",
+          "reference_share": 0.0322696564611183,
+          "current_share": 0.03372742438529049
+        },
+        {
+          "level": "DF",
+          "reference_share": 0.022207848210435532,
+          "current_share": 0.021179371872053383
+        },
+        {
+          "level": "ES",
+          "reference_share": 0.021345407503234153,
+          "current_share": 0.02001885834481758
+        },
+        {
+          "level": "GO",
+          "reference_share": 0.021201667385367256,
+          "current_share": 0.01972872996300863
+        },
+        {
+          "level": "PE",
+          "reference_share": 0.016458243495759667,
+          "current_share": 0.015957060999492276
+        },
+        {
+          "level": "CE",
+          "reference_share": 0.012792870490153803,
+          "current_share": 0.012548052513237108
+        },
+        {
+          "level": "MT",
+          "reference_share": 0.010924248957884146,
+          "current_share": 0.009501704504243128
+        },
+        {
+          "level": "PA",
+          "reference_share": 0.009199367543481385,
+          "current_share": 0.008051062595198374
+        },
+        {
+          "level": "MS",
+          "reference_share": 0.009630587897082075,
+          "current_share": 0.0063828243997969105
+        },
+        {
+          "level": "MA",
+          "reference_share": 0.008049446600546212,
+          "current_share": 0.005657503445274534
+        },
+        {
+          "level": "PI",
+          "reference_share": 0.005821474773609315,
+          "current_share": 0.004932182490752158
+        },
+        {
+          "level": "PB",
+          "reference_share": 0.004743423889607589,
+          "current_share": 0.004351925727134257
+        },
+        {
+          "level": "RN",
+          "reference_share": 0.004887164007474486,
+          "current_share": 0.0039167331544208315
+        },
+        {
+          "level": "AL",
+          "reference_share": 0.004599683771740692,
+          "current_share": 0.003409008486255168
+        }
+      ],
+      "top_changes": [
+        {
+          "level": "SP",
+          "reference_share": 0.41037803650998994,
+          "current_share": 0.4535431928628418
+        },
+        {
+          "level": "RJ",
+          "reference_share": 0.12958171625700732,
+          "current_share": 0.12069340683252339
+        },
+        {
+          "level": "MG",
+          "reference_share": 0.11930429782952422,
+          "current_share": 0.11206208747370712
+        },
+        {
+          "level": "SC",
+          "reference_share": 0.040965933592065545,
+          "current_share": 0.03430768114890839
+        },
+        {
+          "level": "MS",
+          "reference_share": 0.009630587897082075,
+          "current_share": 0.0063828243997969105
+        }
+      ],
+      "status_psi": "ok",
+      "status_new_levels": "ok",
+      "status_missing": "ok",
+      "status": "ok",
+      "reasons": []
+    },
+    {
+      "feature": "seller_state_primary",
+      "declared_kind": "categorical",
+      "kind": "categorical",
+      "n_reference": 13914,
+      "n_current": 13787,
+      "n_levels": 21,
+      "psi": 0.03569919451757054,
+      "total_variation": 0.0486151817234466,
+      "js_distance": 0.07953637429473226,
+      "new_levels": [],
+      "new_level_share_of_current": 0.0,
+      "reference_missing_rate": 0.0,
+      "current_missing_rate": 0.0,
+      "levels": [
+        {
+          "level": "SP",
+          "reference_share": 0.7075607301997988,
+          "current_share": 0.7360557046493074
+        },
+        {
+          "level": "PR",
+          "reference_share": 0.10572085669110248,
+          "current_share": 0.07006600420686154
+        },
+        {
+          "level": "MG",
+          "reference_share": 0.06935460687077763,
+          "current_share": 0.0670921882933198
+        },
+        {
+          "level": "RJ",
+          "reference_share": 0.04118154376886589,
+          "current_share": 0.047218394139406684
+        },
+        {
+          "level": "SC",
+          "reference_share": 0.032988357050452784,
+          "current_share": 0.02828751722637267
+        },
+        {
+          "level": "RS",
+          "reference_share": 0.011427339370418284,
+          "current_share": 0.01820555595851164
+        },
+        {
+          "level": "DF",
+          "reference_share": 0.009199367543481385,
+          "current_share": 0.006600420686153623
+        },
+        {
+          "level": "PE",
+          "reference_share": 0.007474486129078626,
+          "current_share": 0.007978530499746138
+        },
+        {
+          "level": "MA",
+          "reference_share": 0.0014374011786689666,
+          "current_share": 0.007688402117937187
+        },
+        {
+          "level": "GO",
+          "reference_share": 0.004240333477073451,
+          "current_share": 0.004642054108943207
+        },
+        {
+          "level": "BA",
+          "reference_share": 0.002443582003737243,
+          "current_share": 0.0019583665772104158
+        },
+        {
+          "level": "ES",
+          "reference_share": 0.0020842317090700013,
+          "current_share": 0.002030898672662653
+        },
+        {
+          "level": "MT",
+          "reference_share": 0.0020842317090700013,
+          "current_share": 0.0008703851454268513
+        },
+        {
+          "level": "CE",
+          "reference_share": 0.0007187005893344833,
+          "current_share": 0.0005802567636179009
+        },
+        {
+          "level": "RN",
+          "reference_share": 0.0008624407072013799,
+          "current_share": 7.253209545223762e-05
+        },
+        {
+          "level": "PI",
+          "reference_share": 0.0005030904125341382,
+          "current_share": 0.00014506419090447523
+        },
+        {
+          "level": "MS",
+          "reference_share": 0.0002874802357337933,
+          "current_share": 0.00029012838180895046
+        },
+        {
+          "level": "PB",
+          "reference_share": 7.187005893344832e-05,
+          "current_share": 0.00021759628635671283
+        },
+        {
+          "level": "PA",
+          "reference_share": 0.00014374011786689664,
+          "current_share": 0.0
+        },
+        {
+          "level": "RO",
+          "reference_share": 0.00014374011786689664,
+          "current_share": 0.0
+        }
+      ],
+      "top_changes": [
+        {
+          "level": "PR",
+          "reference_share": 0.10572085669110248,
+          "current_share": 0.07006600420686154
+        },
+        {
+          "level": "SP",
+          "reference_share": 0.7075607301997988,
+          "current_share": 0.7360557046493074
+        },
+        {
+          "level": "RS",
+          "reference_share": 0.011427339370418284,
+          "current_share": 0.01820555595851164
+        },
+        {
+          "level": "MA",
+          "reference_share": 0.0014374011786689666,
+          "current_share": 0.007688402117937187
+        },
+        {
+          "level": "RJ",
+          "reference_share": 0.04118154376886589,
+          "current_share": 0.047218394139406684
+        }
+      ],
+      "status_psi": "ok",
+      "status_new_levels": "ok",
+      "status_missing": "ok",
+      "status": "ok",
+      "reasons": []
+    },
+    {
+      "feature": "purchase_weekday",
+      "declared_kind": "categorical",
+      "kind": "categorical",
+      "n_reference": 13914,
+      "n_current": 13787,
+      "n_levels": 7,
+      "psi": 0.005395678694752532,
+      "total_variation": 0.028976963099617038,
+      "js_distance": 0.031190325140998974,
+      "new_levels": [],
+      "new_level_share_of_current": 0.0,
+      "reference_missing_rate": 0.0,
+      "current_missing_rate": 0.0,
+      "levels": [
+        {
+          "level": "Wed",
+          "reference_share": 0.1722006612045422,
+          "current_share": 0.17124827736273301
+        },
+        {
+          "level": "Mon",
+          "reference_share": 0.16292942360212737,
+          "current_share": 0.17560020308986726
+        },
+        {
+          "level": "Tue",
+          "reference_share": 0.16882276843467012,
+          "current_share": 0.1642851961993182
+        },
+        {
+          "level": "Thu",
+          "reference_share": 0.14438694839729768,
+          "current_share": 0.1540581707405527
+        },
+        {
+          "level": "Fri",
+          "reference_share": 0.12778496478367113,
+          "current_share": 0.12178138826430696
+        },
+        {
+          "level": "Sun",
+          "reference_share": 0.11398591346844904,
+          "current_share": 0.12062087473707116
+        },
+        {
+          "level": "Sat",
+          "reference_share": 0.10988932010924249,
+          "current_share": 0.09240588960615072
+        }
+      ],
+      "top_changes": [
+        {
+          "level": "Sat",
+          "reference_share": 0.10988932010924249,
+          "current_share": 0.09240588960615072
+        },
+        {
+          "level": "Mon",
+          "reference_share": 0.16292942360212737,
+          "current_share": 0.17560020308986726
+        },
+        {
+          "level": "Thu",
+          "reference_share": 0.14438694839729768,
+          "current_share": 0.1540581707405527
+        },
+        {
+          "level": "Sun",
+          "reference_share": 0.11398591346844904,
+          "current_share": 0.12062087473707116
+        },
+        {
+          "level": "Fri",
+          "reference_share": 0.12778496478367113,
+          "current_share": 0.12178138826430696
+        }
+      ],
+      "status_psi": "ok",
+      "status_new_levels": "ok",
+      "status_missing": "ok",
+      "status": "ok",
+      "reasons": []
+    }
+  ],
+  "predictions": [
+    {
+      "model_id": "delivery_duration",
+      "task_type": "regression",
+      "model_version": "0.1.0",
+      "production_ready": false,
+      "score_column": "predicted_days",
+      "score_distribution": {
+        "kind": "numeric",
+        "n_reference": 13914,
+        "n_current": 13787,
+        "psi": 0.713023314065552,
+        "ks_statistic": 0.32501748219504917,
+        "ks_p_value": 0.0,
+        "reference_mean": 15.107166146129408,
+        "current_mean": 10.418353896501893,
+        "reference_median": 14.643867015838623,
+        "current_median": 9.898382186889648,
+        "reference_missing_rate": 0.0,
+        "current_missing_rate": 0.0,
+        "missing_rate_change": 0.0,
+        "status_psi": "alert",
+        "status_ks": "alert",
+        "status_missing": "ok",
+        "status": "alert",
+        "reasons": [
+          "psi alert",
+          "ks alert"
+        ],
+        "bins": [
+          {
+            "lower": null,
+            "upper": 7.56910343170166,
+            "reference_count": 1392,
+            "current_count": 4262,
+            "reference_share": 0.10004312203536007,
+            "current_share": 0.3091317908174367
+          },
+          {
+            "lower": 7.56910343170166,
+            "upper": 9.851290512084962,
+            "reference_count": 1391,
+            "current_count": 2574,
+            "reference_share": 0.09997125197642662,
+            "current_share": 0.18669761369405963
+          },
+          {
+            "lower": 9.851290512084962,
+            "upper": 11.691057205200195,
+            "reference_count": 1391,
+            "current_count": 1775,
+            "reference_share": 0.09997125197642662,
+            "current_share": 0.12874446942772177
+          },
+          {
+            "lower": 11.691057205200195,
+            "upper": 13.178648185729982,
+            "reference_count": 1392,
+            "current_count": 1262,
+            "reference_share": 0.10004312203536007,
+            "current_share": 0.09153550446072387
+          },
+          {
+            "lower": 13.178648185729982,
+            "upper": 14.643867015838623,
+            "reference_count": 1391,
+            "current_count": 1150,
+            "reference_share": 0.09997125197642662,
+            "current_share": 0.08341190977007326
+          },
+          {
+            "lower": 14.643867015838623,
+            "upper": 16.329975891113286,
+            "reference_count": 1391,
+            "current_count": 1059,
+            "reference_share": 0.09997125197642662,
+            "current_share": 0.07681148908391963
+          },
+          {
+            "lower": 16.329975891113286,
+            "upper": 18.150308036804198,
+            "reference_count": 1392,
+            "current_count": 769,
+            "reference_share": 0.10004312203536007,
+            "current_share": 0.05577718140277073
+          },
+          {
+            "lower": 18.150308036804198,
+            "upper": 20.170740509033205,
+            "reference_count": 1391,
+            "current_count": 468,
+            "reference_share": 0.09997125197642662,
+            "current_share": 0.0339450206716472
+          },
+          {
+            "lower": 20.170740509033205,
+            "upper": 23.00934467315674,
+            "reference_count": 1391,
+            "current_count": 315,
+            "reference_share": 0.09997125197642662,
+            "current_share": 0.022847610067454848
+          },
+          {
+            "lower": 23.00934467315674,
+            "upper": null,
+            "reference_count": 1392,
+            "current_count": 153,
+            "reference_share": 0.10004312203536007,
+            "current_share": 0.011097410604192354
+          },
+          {
+            "lower": null,
+            "upper": null,
+            "missing": true,
+            "reference_count": 0,
+            "current_count": 0,
+            "reference_share": 0.0,
+            "current_share": 0.0
+          }
+        ]
+      },
+      "reference_summary": {
+        "mean": 15.107166146129408,
+        "p05": 6.335375738143921,
+        "p25": 10.818633556365967,
+        "p50": 14.643867015838623,
+        "p75": 19.113325595855713,
+        "p95": 24.97013645172119
+      },
+      "current_summary": {
+        "mean": 10.418353896501893,
+        "p05": 3.3999487161636353,
+        "p25": 6.678256988525391,
+        "p50": 9.898382186889648,
+        "p75": 13.753784656524658,
+        "p95": 19.050843238830566
+      },
+      "validation_reference": {
+        "n_rows": 13914,
+        "extra_columns_ignored": [],
+        "unseen_categories": {},
+        "missing_values": {
+          "distance_primary_km": 72,
+          "hist_seller_mean_days": 1611,
+          "hist_seller_late_rate": 1611,
+          "hist_seller_low_rate": 1700,
+          "state_trailing_late_rate": 272
+        }
+      },
+      "validation_current": {
+        "n_rows": 13787,
+        "extra_columns_ignored": [],
+        "unseen_categories": {},
+        "missing_values": {
+          "distance_primary_km": 70,
+          "hist_seller_mean_days": 1765,
+          "hist_seller_late_rate": 1765,
+          "hist_seller_low_rate": 1843,
+          "state_trailing_late_rate": 214
+        }
+      },
+      "mean_shift_days": {
+        "shift": -4.6888122496275155,
+        "status": "alert"
+      },
+      "negative_predictions": {
+        "reference": 0,
+        "current": 1,
+        "handling": "returned unchanged, not clipped (D-62)"
+      },
+      "status": "alert"
+    },
+    {
+      "model_id": "late_delivery",
+      "task_type": "binary_classification",
+      "model_version": "0.1.0",
+      "production_ready": false,
+      "score_column": "probability",
+      "score_distribution": {
+        "kind": "numeric",
+        "n_reference": 13914,
+        "n_current": 13787,
+        "psi": 2.4845736072406694,
+        "ks_statistic": 0.5895186128126753,
+        "ks_p_value": 0.0,
+        "reference_mean": 0.10882672133894837,
+        "current_mean": 0.03353977368832477,
+        "reference_median": 0.0834323113121261,
+        "current_median": 0.024300605199592828,
+        "reference_missing_rate": 0.0,
+        "current_missing_rate": 0.0,
+        "missing_rate_change": 0.0,
+        "status_psi": "alert",
+        "status_ks": "alert",
+        "status_missing": "ok",
+        "status": "alert",
+        "reasons": [
+          "psi alert",
+          "ks alert"
+        ],
+        "bins": [
+          {
+            "lower": null,
+            "upper": 0.0348413602381995,
+            "reference_count": 1392,
+            "current_count": 9339,
+            "reference_share": 0.10004312203536007,
+            "current_share": 0.6773772394284471
+          },
+          {
+            "lower": 0.0348413602381995,
+            "upper": 0.04656163392261326,
+            "reference_count": 1391,
+            "current_count": 1449,
+            "reference_share": 0.09997125197642662,
+            "current_share": 0.1050990063102923
+          },
+          {
+            "lower": 0.04656163392261326,
+            "upper": 0.05759876248615871,
+            "reference_count": 1391,
+            "current_count": 860,
+            "reference_share": 0.09997125197642662,
+            "current_share": 0.06237760208892435
+          },
+          {
+            "lower": 0.05759876248615871,
+            "upper": 0.06964784851019319,
+            "reference_count": 1392,
+            "current_count": 685,
+            "reference_share": 0.10004312203536007,
+            "current_share": 0.04968448538478277
+          },
+          {
+            "lower": 0.06964784851019319,
+            "upper": 0.0834323113121261,
+            "reference_count": 1391,
+            "current_count": 555,
+            "reference_share": 0.09997125197642662,
+            "current_share": 0.04025531297599188
+          },
+          {
+            "lower": 0.0834323113121261,
+            "upper": 0.10066575701041917,
+            "reference_count": 1391,
+            "current_count": 431,
+            "reference_share": 0.09997125197642662,
+            "current_share": 0.03126133313991441
+          },
+          {
+            "lower": 0.10066575701041917,
+            "upper": 0.12465857258567926,
+            "reference_count": 1392,
+            "current_count": 281,
+            "reference_share": 0.10004312203536007,
+            "current_share": 0.02038151882207877
+          },
+          {
+            "lower": 0.12465857258567926,
+            "upper": 0.16239233480426474,
+            "reference_count": 1391,
+            "current_count": 133,
+            "reference_share": 0.09997125197642662,
+            "current_share": 0.009646768695147603
+          },
+          {
+            "lower": 0.16239233480426474,
+            "upper": 0.22188665810406497,
+            "reference_count": 1391,
+            "current_count": 48,
+            "reference_share": 0.09997125197642662,
+            "current_share": 0.0034815405817074053
+          },
+          {
+            "lower": 0.22188665810406497,
+            "upper": null,
+            "reference_count": 1392,
+            "current_count": 6,
+            "reference_share": 0.10004312203536007,
+            "current_share": 0.00043519257271342566
+          },
+          {
+            "lower": null,
+            "upper": null,
+            "missing": true,
+            "reference_count": 0,
+            "current_count": 0,
+            "reference_share": 0.0,
+            "current_share": 0.0
+          }
+        ]
+      },
+      "reference_summary": {
+        "mean": 0.10882672133894837,
+        "p05": 0.02728673454753983,
+        "p25": 0.05212585696117464,
+        "p50": 0.0834323113121261,
+        "p75": 0.14052798212184325,
+        "p95": 0.2802799195209372
+      },
+      "current_summary": {
+        "mean": 0.03353977368832477,
+        "p05": 0.00826719373223252,
+        "p25": 0.015120306868361532,
+        "p50": 0.024300605199592828,
+        "p75": 0.04230270258063806,
+        "p95": 0.09101038860898146
+      },
+      "validation_reference": {
+        "n_rows": 13914,
+        "extra_columns_ignored": [],
+        "unseen_categories": {},
+        "missing_values": {
+          "distance_primary_km": 72,
+          "hist_seller_mean_days": 1611,
+          "hist_seller_late_rate": 1611,
+          "hist_seller_low_rate": 1700,
+          "state_trailing_late_rate": 272
+        }
+      },
+      "validation_current": {
+        "n_rows": 13787,
+        "extra_columns_ignored": [],
+        "unseen_categories": {},
+        "missing_values": {
+          "distance_primary_km": 70,
+          "hist_seller_mean_days": 1765,
+          "hist_seller_late_rate": 1765,
+          "hist_seller_low_rate": 1843,
+          "state_trailing_late_rate": 214
+        }
+      },
+      "alert_rate": {
+        "threshold": 0.04,
+        "reference": 0.8566192324277706,
+        "current": 0.2678610285051135,
+        "absolute_change": -0.5887582039226571,
+        "relative_change": -0.6873044424347554,
+        "status": "alert"
+      },
+      "status": "alert"
+    },
+    {
+      "model_id": "customer_dissatisfaction",
+      "task_type": "binary_classification",
+      "model_version": "0.1.0",
+      "production_ready": false,
+      "score_column": "probability",
+      "score_distribution": {
+        "kind": "numeric",
+        "n_reference": 13914,
+        "n_current": 13787,
+        "psi": 1.9613857955971283,
+        "ks_statistic": 0.572167688658175,
+        "ks_p_value": 0.0,
+        "reference_mean": 0.21908816260259853,
+        "current_mean": 0.1098387532065274,
+        "reference_median": 0.19795024796718438,
+        "current_median": 0.09507205049481988,
+        "reference_missing_rate": 0.0,
+        "current_missing_rate": 0.0,
+        "missing_rate_change": 0.0,
+        "status_psi": "alert",
+        "status_ks": "alert",
+        "status_missing": "ok",
+        "status": "alert",
+        "reasons": [
+          "psi alert",
+          "ks alert"
+        ],
+        "bins": [
+          {
+            "lower": null,
+            "upper": 0.11180198016256258,
+            "reference_count": 1392,
+            "current_count": 8765,
+            "reference_share": 0.10004312203536007,
+            "current_share": 0.6357438166388627
+          },
+          {
+            "lower": 0.11180198016256258,
+            "upper": 0.13514928949182245,
+            "reference_count": 1391,
+            "current_count": 1863,
+            "reference_share": 0.09997125197642662,
+            "current_share": 0.13512729382751867
+          },
+          {
+            "lower": 0.13514928949182245,
+            "upper": 0.15580765801771387,
+            "reference_count": 1391,
+            "current_count": 1023,
+            "reference_share": 0.09997125197642662,
+            "current_share": 0.07420033364763907
+          },
+          {
+            "lower": 0.15580765801771387,
+            "upper": 0.17644404132010102,
+            "reference_count": 1392,
+            "current_count": 665,
+            "reference_share": 0.10004312203536007,
+            "current_share": 0.04823384347573802
+          },
+          {
+            "lower": 0.17644404132010102,
+            "upper": 0.19795024796718438,
+            "reference_count": 1391,
+            "current_count": 479,
+            "reference_share": 0.09997125197642662,
+            "current_share": 0.03474287372162182
+          },
+          {
+            "lower": 0.19795024796718438,
+            "upper": 0.22152203345707766,
+            "reference_count": 1391,
+            "current_count": 293,
+            "reference_share": 0.09997125197642662,
+            "current_share": 0.02125190396750562
+          },
+          {
+            "lower": 0.22152203345707766,
+            "upper": 0.25208591759766985,
+            "reference_count": 1392,
+            "current_count": 208,
+            "reference_share": 0.10004312203536007,
+            "current_share": 0.015086675854065423
+          },
+          {
+            "lower": 0.25208591759766985,
+            "upper": 0.2914729935702731,
+            "reference_count": 1391,
+            "current_count": 180,
+            "reference_share": 0.09997125197642662,
+            "current_share": 0.01305577718140277
+          },
+          {
+            "lower": 0.2914729935702731,
+            "upper": 0.35183573568817555,
+            "reference_count": 1391,
+            "current_count": 141,
+            "reference_share": 0.09997125197642662,
+            "current_share": 0.010227025458765504
+          },
+          {
+            "lower": 0.35183573568817555,
+            "upper": null,
+            "reference_count": 1392,
+            "current_count": 170,
+            "reference_share": 0.10004312203536007,
+            "current_share": 0.012330456226880395
+          },
+          {
+            "lower": null,
+            "upper": null,
+            "missing": true,
+            "reference_count": 0,
+            "current_count": 0,
+            "reference_share": 0.0,
+            "current_share": 0.0
+          }
+        ]
+      },
+      "reference_summary": {
+        "mean": 0.21908816260259853,
+        "p05": 0.09527601474777908,
+        "p25": 0.14529183708338447,
+        "p50": 0.19795024796718438,
+        "p75": 0.27091003400393626,
+        "p95": 0.4068840550019552
+      },
+      "current_summary": {
+        "mean": 0.1098387532065274,
+        "p05": 0.042328464649387276,
+        "p25": 0.06844460186792026,
+        "p50": 0.09507205049481988,
+        "p75": 0.13099560326230467,
+        "p95": 0.22276707635545936
+      },
+      "validation_reference": {
+        "n_rows": 13914,
+        "extra_columns_ignored": [],
+        "unseen_categories": {
+          "seller_state_primary": [
+            "PA",
+            "SE"
+          ]
+        },
+        "missing_values": {
+          "distance_primary_km": 72,
+          "hist_seller_mean_days": 1611,
+          "hist_seller_late_rate": 1611,
+          "hist_seller_low_rate": 1700,
+          "state_trailing_late_rate": 272
+        }
+      },
+      "validation_current": {
+        "n_rows": 13787,
+        "extra_columns_ignored": [],
+        "unseen_categories": {},
+        "missing_values": {
+          "distance_primary_km": 70,
+          "hist_seller_mean_days": 1765,
+          "hist_seller_late_rate": 1765,
+          "hist_seller_low_rate": 1843,
+          "state_trailing_late_rate": 214
+        }
+      },
+      "alert_rate": {
+        "threshold": 0.13,
+        "reference": 0.8249964064970533,
+        "current": 0.25654602161456447,
+        "absolute_change": -0.5684503848824889,
+        "relative_change": -0.6890337708210602,
+        "status": "alert"
+      },
+      "status": "alert"
+    }
+  ],
+  "performance": {
+    "status": "no_ground_truth",
+    "reason": "historical replay: no live outcomes. Replay windows are inside the training window (in-sample) and the only later window is the reserved test window, which is not re-evaluated. See src.monitoring.performance.evaluate_delayed for the delayed-label mechanism."
+  },
+  "model_limitations": {
+    "delivery_duration": {
+      "production_ready": false,
+      "model_version": "0.1.0",
+      "limitations": [
+        "Experimental; not approved for operational decisions",
+        "Explains little variance (R2 0.12 on the reserved test, 0.22 in development CV)",
+        "Severely under-predicts long deliveries (30+ day orders: mean actual 40.8 vs predicted 16.0 in CV)",
+        "Mean bias flips sign between development CV (-1.64 d, under-predicts) and the reserved test (+1.56 d, over-predicts): regime/promise-policy shift",
+        "Hyperparameters were tuned on a log-target wrapper but the final model uses the raw target",
+        "No prediction clipping; no uncertainty estimate",
+        "Uses as-of history features that require a point-in-time history store at serving (not built yet)",
+        "Reserved test window has been used for this model; it is no longer a clean holdout"
+      ]
+    },
+    "late_delivery": {
+      "production_ready": false,
+      "model_version": "0.1.0",
+      "limitations": [
+        "Experimental; NOT approved for operational decisions",
+        "Below baseline on the reserved test: ROC-AUC 0.42 (< 0.5) and AP 0.031 (< 0.036 base rate); precision 3.2%, recall 15.3%",
+        "Validation-to-test collapse (ROC-AUC 0.66 -> 0.42): temporal/regime shift, including the 2018-05-23 promise-window change",
+        "Strong feature drift into the test window (trailing late rate -28%, state late rate -34%, seller late rate +65%)",
+        "Threshold 0.04 flags 17.6% of test orders but 60.7% of a development sample (largely training rows, so indicative only): score distribution is not stable",
+        "Uncalibrated probabilities",
+        "Target is conditional on eventual delivery (D-48)",
+        "Promised date is not an input (D-44), so the model cannot see the promise rule",
+        "Reserved test window has been used for this model; no clean holdout remains"
+      ]
+    },
+    "customer_dissatisfaction": {
+      "production_ready": false,
+      "model_version": "0.1.0",
+      "limitations": [
+        "Experimental; NOT approved for operational decisions",
+        "Modest above-baseline ranking on the reserved test (ROC-AUC 0.57, AP 0.152 vs 0.107 base rate) but weak: precision 17.6%, recall 18.9%",
+        "Validation-to-test decline (AP 0.280 -> 0.152; recall 0.46 -> 0.19): temporal shift, trailing late rate fell 62%",
+        "Threshold 0.13 flags 11.5% of test orders but 52% of a development sample (largely training rows, so indicative only): score distribution is not stable",
+        "Uncalibrated probabilities (test Brier 0.097)",
+        "Trained on only 18,122 recent rows",
+        "Target exists only for orders with a review (any status), so the model describes reviewers, not all customers",
+        "Reviewed orders without items (no features) cannot be scored; 654 development orders (80.6% poor)",
+        "Reserved test window has been used for this model; no clean holdout remains"
+      ]
+    }
+  },
+  "interpretation": [
+    "Drift describes how inputs or outputs differ between windows; it does not measure model quality.",
+    "Thresholds are heuristics (see config).",
+    "Models are experimental and not approved for operational decisions; no retraining or promotion is triggered by this report."
+  ]
+}

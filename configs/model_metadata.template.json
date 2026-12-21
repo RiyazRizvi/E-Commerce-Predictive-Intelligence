@@ -1,0 +1,31 @@
+{
+  "metadata_schema_version": "1.0",
+  "generated_on": "YYYY-MM-DD",
+  "model_id": "<use_case_id>",
+  "model_name": "<algorithm and short purpose>",
+  "model_version": "<semantic version; set when the metadata is written>",
+  "use_case": "<delivery_duration | late_delivery | customer_dissatisfaction | seller_segmentation>",
+  "task_type": "<regression | binary_classification | clustering_unsupervised>",
+  "status": "experimental",
+  "production_ready": false,
+  "approved_for_operational_decisions": false,
+  "artifact": {
+    "filename": "<file>.joblib", "relative_path": "models/<file>.joblib", "sha256": "<sha256 of the binary>", "size_bytes": 0,
+    "format": "<bare Pipeline | dict with metadata>", "loads_with": ["<libraries>"],
+    "requires_importable_project_code": false, "modified": false, "tracked_in_git": false
+  },
+  "algorithm": {"estimator": "<class>", "hyperparameters": {}, "pipeline_steps": [], "preprocessing": {}},
+  "input_contract": {
+    "prediction_time": "<order_placement | snapshot contract for segmentation>",
+    "n_features": 0,
+    "features": [{"name": "<column>", "kind": "<numeric|binary|categorical>", "pandas_dtype": "<dtype>", "stage": "<purchase|history>"}],
+    "eligibility_requirement": "<segmentation only>"
+  },
+  "output_contract": {"output": "<what predict returns>", "decision_threshold": null, "target_transformation": "<none | description>", "cluster_mapping": null},
+  "training": {"data": "<source>", "population": "<rule>", "n_records": 0, "training_window": "<dates>", "tuning": "<method>", "random_state": "<seed or unknown>"},
+  "evaluation": {"cross_validation_development": {}, "reserved_test_existing": {}, "note": "record existing metrics only; never re-tune on the reserved test"},
+  "limitations": [],
+  "environment": {"recorded_in_artifact": false, "training_environment": "unknown", "current_project_venv": {}},
+  "provenance": {"notebook": "<path>", "cells": {}, "docs": []},
+  "unknowns": ["<every value that could not be recovered>"]
+}

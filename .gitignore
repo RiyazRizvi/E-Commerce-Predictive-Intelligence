@@ -9,6 +9,8 @@ __pycache__/
 .DS_Store
 .vscode/
 
+docs/
+
 # Secrets
 .env
 
@@ -18,3 +20,26 @@ data/raw/*.csv
 # Derived Phase 3 tables (regenerable with: python -m src.features.dataset)
 data/processed/
 *.egg-info/
+
+# Model binaries stay outside git until a model registry exists (MLOps phase, D-54).
+# Sidecar metadata, the manifest and the README ARE tracked.
+models/*
+!models/*.json
+!models/README.md
+
+# Generated caches and experiment-tracking output
+.mypy_cache/
+.ruff_cache/
+.cache/
+mlruns/
+mlartifacts/
+mlflow*.db
+catboost_info/
+optuna*.db
+*.log
+docs/ARCHITECTURE.md
+
+# Candidate models from src.training (never promoted automatically) and frontend build output
+candidates/
+frontend/node_modules/
+frontend/dist/

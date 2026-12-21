@@ -1,0 +1,424 @@
+{
+  "metadata_schema_version": "1.0",
+  "generated_on": "2026-12-21",
+  "model_id": "late_delivery",
+  "model_name": "Logistic Regression (late-delivery risk)",
+  "model_version": "0.1.0",
+  "version_note": "Assigned during artifact preparation (2026-12-21); the original artifacts carried no version.",
+  "use_case": "late_delivery",
+  "task_type": "binary_classification",
+  "status": "experimental",
+  "production_ready": false,
+  "approved_for_operational_decisions": false,
+  "artifact": {
+    "filename": "late_delivery_classifier.joblib",
+    "relative_path": "models/late_delivery_classifier.joblib",
+    "sha256": "d144d7ed2497293b98aef53666d22c3dad2d3e014e5c2ef2bb351816813083d6",
+    "size_bytes": 22832,
+    "file_modified_utc": "2026-12-19T20:02:55.713307142",
+    "modified": false,
+    "tracked_in_git": false,
+    "format": "joblib: dict {model, metadata fields}",
+    "dict_keys": [
+      "best_params",
+      "calibration_enabled",
+      "feature_names",
+      "limitations",
+      "model",
+      "model_name",
+      "prediction_time",
+      "production_ready",
+      "python_version",
+      "sklearn_version",
+      "status",
+      "test_metrics",
+      "test_records",
+      "threshold",
+      "training_records",
+      "use_case"
+    ],
+    "loads_with": [
+      "scikit-learn",
+      "numpy",
+      "pandas",
+      "project package `src` (pickle references src.preprocessing.pipelines.clip_log1p)"
+    ],
+    "requires_importable_project_code": true,
+    "required_project_symbols": [
+      "src.preprocessing.pipelines.clip_log1p"
+    ]
+  },
+  "algorithm": {
+    "estimator": "sklearn.linear_model.LogisticRegression",
+    "best_params_from_search": {
+      "model__C": 0.1,
+      "model__class_weight": null
+    },
+    "hyperparameters": {
+      "C": 0.1,
+      "alpha": 1.0,
+      "class_weight": null,
+      "l1_ratio": 0.0,
+      "max_iter": 2000,
+      "random_state": null,
+      "solver": "auto"
+    },
+    "pipeline_steps": [
+      "preprocess: ColumnTransformer (linear preprocessor)",
+      "model: LogisticRegression"
+    ],
+    "preprocessing": {
+      "numeric": "median imputation + standard scaling (6 columns)",
+      "numeric_log": "median imputation + clip_log1p + standard scaling (12 columns)",
+      "binary": "most-frequent imputation (7 columns)",
+      "categorical": "constant 'unknown' + one-hot, handle_unknown=infrequent_if_exist, min_frequency=0.002 (4 columns)",
+      "output_features": 111
+    },
+    "calibration_enabled": false,
+    "class_weighting": "none (class_weight=None)",
+    "resampling": "none in the final model"
+  },
+  "input_contract": {
+    "prediction_time": "order_placement (purchase timestamp); history features are as-of the purchase timestamp",
+    "feature_config": "full",
+    "n_features": 29,
+    "features": [
+      {
+        "name": "price_total",
+        "kind": "numeric",
+        "pandas_dtype": "float64",
+        "stage": "purchase",
+        "log1p_candidate": true,
+        "note": "sum of item prices"
+      },
+      {
+        "name": "freight_total",
+        "kind": "numeric",
+        "pandas_dtype": "float64",
+        "stage": "purchase",
+        "log1p_candidate": true,
+        "note": "sum of item freight values"
+      },
+      {
+        "name": "freight_to_price",
+        "kind": "numeric",
+        "pandas_dtype": "float64",
+        "stage": "purchase",
+        "log1p_candidate": true,
+        "note": "freight_total / price_total"
+      },
+      {
+        "name": "n_items",
+        "kind": "numeric",
+        "pandas_dtype": "float64",
+        "stage": "purchase",
+        "log1p_candidate": true,
+        "note": ""
+      },
+      {
+        "name": "n_products",
+        "kind": "numeric",
+        "pandas_dtype": "float64",
+        "stage": "purchase",
+        "log1p_candidate": true,
+        "note": "unique products"
+      },
+      {
+        "name": "weight_total_g",
+        "kind": "numeric",
+        "pandas_dtype": "float64",
+        "stage": "purchase",
+        "log1p_candidate": true,
+        "note": "sum of known item weights; 0 g treated as missing"
+      },
+      {
+        "name": "volume_total_cm3",
+        "kind": "numeric",
+        "pandas_dtype": "float64",
+        "stage": "purchase",
+        "log1p_candidate": true,
+        "note": ""
+      },
+      {
+        "name": "longest_side_max_cm",
+        "kind": "numeric",
+        "pandas_dtype": "float64",
+        "stage": "purchase",
+        "log1p_candidate": true,
+        "note": ""
+      },
+      {
+        "name": "distance_primary_km",
+        "kind": "numeric",
+        "pandas_dtype": "float64",
+        "stage": "purchase",
+        "log1p_candidate": true,
+        "note": "haversine between prefix centroids (D-17)"
+      },
+      {
+        "name": "purchase_hour",
+        "kind": "numeric",
+        "pandas_dtype": "int32",
+        "stage": "purchase",
+        "log1p_candidate": false,
+        "note": "0..23; weak effect (Phase 2)"
+      },
+      {
+        "name": "hist_seller_mean_days",
+        "kind": "numeric",
+        "pandas_dtype": "float64",
+        "stage": "history",
+        "log1p_candidate": true,
+        "note": "mean delivery days of the seller's earlier delivered single-seller orders"
+      },
+      {
+        "name": "hist_seller_late_rate",
+        "kind": "numeric",
+        "pandas_dtype": "float64",
+        "stage": "history",
+        "log1p_candidate": false,
+        "note": "late rate of the seller's earlier delivered orders"
+      },
+      {
+        "name": "hist_seller_low_rate",
+        "kind": "numeric",
+        "pandas_dtype": "float64",
+        "stage": "history",
+        "log1p_candidate": false,
+        "note": "poor-review rate of the seller's earlier answered reviews"
+      },
+      {
+        "name": "hist_seller_n_prior",
+        "kind": "numeric",
+        "pandas_dtype": "float64",
+        "stage": "history",
+        "log1p_candidate": true,
+        "note": "fewest prior DELIVERED single-seller orders (outcomes observed) among the order's sellers"
+      },
+      {
+        "name": "hist_seller_orders_placed",
+        "kind": "numeric",
+        "pandas_dtype": "float64",
+        "stage": "history",
+        "log1p_candidate": true,
+        "note": "orders already PLACED with the seller (fewest among the order's sellers); known at purchase, no maturity needed"
+      },
+      {
+        "name": "sys_trailing_late_rate",
+        "kind": "numeric",
+        "pandas_dtype": "float64",
+        "stage": "history",
+        "log1p_candidate": false,
+        "note": "late rate of ALL deliveries completed in the 14 days before purchase"
+      },
+      {
+        "name": "sys_trailing_log_days",
+        "kind": "numeric",
+        "pandas_dtype": "float64",
+        "stage": "history",
+        "log1p_candidate": false,
+        "note": "mean log1p(days) of those deliveries"
+      },
+      {
+        "name": "state_trailing_late_rate",
+        "kind": "numeric",
+        "pandas_dtype": "float64",
+        "stage": "history",
+        "log1p_candidate": false,
+        "note": "same, for the customer's state over 28 days"
+      },
+      {
+        "name": "weight_incomplete",
+        "kind": "binary",
+        "pandas_dtype": "int64",
+        "stage": "purchase",
+        "log1p_candidate": false,
+        "note": "1 if any item weight is missing"
+      },
+      {
+        "name": "same_state",
+        "kind": "binary",
+        "pandas_dtype": "float64",
+        "stage": "purchase",
+        "log1p_candidate": false,
+        "note": "customer state == primary seller state"
+      },
+      {
+        "name": "distance_missing",
+        "kind": "binary",
+        "pandas_dtype": "int64",
+        "stage": "purchase",
+        "log1p_candidate": false,
+        "note": "1 if the primary distance could not be computed"
+      },
+      {
+        "name": "hist_seller_delivery_missing",
+        "kind": "binary",
+        "pandas_dtype": "int64",
+        "stage": "history",
+        "log1p_candidate": false,
+        "note": "1 if some seller lacks the minimum delivery history"
+      },
+      {
+        "name": "hist_seller_review_missing",
+        "kind": "binary",
+        "pandas_dtype": "int64",
+        "stage": "history",
+        "log1p_candidate": false,
+        "note": "1 if some seller lacks the minimum review history"
+      },
+      {
+        "name": "sys_missing",
+        "kind": "binary",
+        "pandas_dtype": "int64",
+        "stage": "history",
+        "log1p_candidate": false,
+        "note": ""
+      },
+      {
+        "name": "state_missing",
+        "kind": "binary",
+        "pandas_dtype": "int64",
+        "stage": "history",
+        "log1p_candidate": false,
+        "note": ""
+      },
+      {
+        "name": "category_primary",
+        "kind": "categorical",
+        "pandas_dtype": "object",
+        "stage": "purchase",
+        "log1p_candidate": false,
+        "note": "English category of the primary item; 'unknown' kept (D-13)"
+      },
+      {
+        "name": "customer_state",
+        "kind": "categorical",
+        "pandas_dtype": "object",
+        "stage": "purchase",
+        "log1p_candidate": false,
+        "note": ""
+      },
+      {
+        "name": "seller_state_primary",
+        "kind": "categorical",
+        "pandas_dtype": "object",
+        "stage": "purchase",
+        "log1p_candidate": false,
+        "note": ""
+      },
+      {
+        "name": "purchase_weekday",
+        "kind": "categorical",
+        "pandas_dtype": "object",
+        "stage": "purchase",
+        "log1p_candidate": false,
+        "note": "Mon..Sun; weak effect (Phase 2)"
+      }
+    ],
+    "extra_columns_accepted_by_pipeline": true,
+    "column_order_sensitive": false
+  },
+  "output_contract": {
+    "output": "predicted probability of the positive class (uncalibrated) via predict_proba[:, 1]",
+    "decision_threshold": 0.04,
+    "decision_rule": "flag when probability >= threshold",
+    "threshold_basis": "0.04 = best recall within a 30% alert budget on out-of-fold validation (notebook 05 cell 61)",
+    "target_transformation": "none",
+    "calibration": "not applied"
+  },
+  "training": {
+    "data": "data/processed via load_modelling_data('late_delivery', config='full')",
+    "population": "final training set (label maturity, D-49)",
+    "n_records": 75429,
+    "training_window": "purchases before 2018-06-01, labels observed before 2018-06-01",
+    "positive_rate_development": 0.075282,
+    "validation_design": "5 expanding-window chronological folds",
+    "tuning": "GridSearchCV over C and class_weight, scoring=average_precision, 5 chronological folds; also compared SVM, KNN, tree models, SMOTENC (notebook 05)",
+    "selected": "Logistic Regression, C=0.1, no class weighting",
+    "threshold_selection": "out-of-fold validation predictions; highest recall within a 30% alert budget; calibration compared and not adopted",
+    "random_state": "not set (LogisticRegression random_state=None)",
+    "trained_at": "2026-12-20 (artifact file time)"
+  },
+  "evaluation": {
+    "out_of_fold_validation_at_threshold": {
+      "precision": 0.1639,
+      "recall": 0.4912,
+      "F1": 0.2458,
+      "F2": 0.3511,
+      "ROC_AUC": 0.6641,
+      "AP": 0.1771,
+      "alert_rate": 0.2858,
+      "source": "notebook 05 cell 84"
+    },
+    "reserved_test_existing": {
+      "records": 18603,
+      "positive_rate": 0.036123,
+      "Accuracy": 0.7994409503843466,
+      "Precision": 0.031546707503828486,
+      "Recall": 0.15327380952380953,
+      "F1": 0.052324104648209295,
+      "F2": 0.08651100285570301,
+      "ROC_AUC": 0.4205502707468577,
+      "AP": 0.031015533522002724,
+      "Brier": 0.036094392534989694,
+      "Log_Loss": 0.1840044270868655,
+      "TP": 103,
+      "TN": 14769,
+      "FP": 3162,
+      "FN": 569,
+      "Alert_Rate": 0.17550932645272269,
+      "baseline": {
+        "ROC_AUC": 0.5,
+        "AP": 0.0361,
+        "note": "no-skill ROC-AUC 0.5; AP of a constant score equals the positive rate"
+      },
+      "source": "artifact test_metrics; notebook 05 cells 82-85 (already used; no new test evaluation was run)"
+    }
+  },
+  "limitations": [
+    "Experimental; NOT approved for operational decisions",
+    "Below baseline on the reserved test: ROC-AUC 0.42 (< 0.5) and AP 0.031 (< 0.036 base rate); precision 3.2%, recall 15.3%",
+    "Validation-to-test collapse (ROC-AUC 0.66 -> 0.42): temporal/regime shift, including the 2018-05-23 promise-window change",
+    "Strong feature drift into the test window (trailing late rate -28%, state late rate -34%, seller late rate +65%)",
+    "Threshold 0.04 flags 17.6% of test orders but 60.7% of a development sample (largely training rows, so indicative only): score distribution is not stable",
+    "Uncalibrated probabilities",
+    "Target is conditional on eventual delivery (D-48)",
+    "Promised date is not an input (D-44), so the model cannot see the promise rule",
+    "Reserved test window has been used for this model; no clean holdout remains"
+  ],
+  "environment": {
+    "recorded_in_artifact": true,
+    "training_environment": {
+      "python": "3.12.3",
+      "scikit-learn": "1.10.0"
+    },
+    "current_project_venv": {
+      "python": "3.12.3",
+      "numpy": "2.5.5",
+      "pandas": "3.1.2",
+      "scipy": "1.18.1",
+      "scikit-learn": "1.10.0",
+      "xgboost": "3.4.1",
+      "joblib": "1.6.0",
+      "pyarrow": "26.0.1"
+    }
+  },
+  "unknowns": [
+    "Random seed of the logistic regression (not set)",
+    "Business cost of false alarms vs misses"
+  ],
+  "provenance": {
+    "notebook": "notebooks/05_late_delivery_classification.ipynb",
+    "cells": {
+      "threshold_selection": 61,
+      "final_fit": 80,
+      "test_evaluation": 82,
+      "serialisation": 89
+    },
+    "docs": [
+      "docs/DECISIONS.md D-48, D-49",
+      "docs/EXPERIMENTS.md"
+    ]
+  }
+}

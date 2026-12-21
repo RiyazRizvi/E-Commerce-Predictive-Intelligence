@@ -1,0 +1,402 @@
+{
+  "metadata_schema_version": "1.0",
+  "generated_on": "2026-12-21",
+  "model_id": "delivery_duration",
+  "model_name": "XGBoost regressor (raw-days target)",
+  "model_version": "0.1.0",
+  "version_note": "Assigned during artifact preparation (2026-12-21); the original artifacts carried no version.",
+  "use_case": "delivery_duration",
+  "task_type": "regression",
+  "status": "experimental",
+  "production_ready": false,
+  "approved_for_operational_decisions": false,
+  "artifact": {
+    "filename": "delivery_duration_pipeline.joblib",
+    "relative_path": "models/delivery_duration_pipeline.joblib",
+    "sha256": "672d6265d2702e39d19222e154e9866c48b879838246d6c2e2879af11d473387",
+    "size_bytes": 380678,
+    "file_modified_utc": "2026-12-19T11:28:28.216012239",
+    "modified": false,
+    "tracked_in_git": false,
+    "format": "joblib: bare sklearn Pipeline (no wrapper dict)",
+    "loads_with": [
+      "scikit-learn",
+      "xgboost",
+      "numpy",
+      "pandas"
+    ],
+    "requires_importable_project_code": false
+  },
+  "algorithm": {
+    "estimator": "xgboost.XGBRegressor",
+    "pipeline_steps": [
+      "preprocess: ColumnTransformer (tree preprocessor)",
+      "model: XGBRegressor"
+    ],
+    "hyperparameters": {
+      "objective": "reg:squarederror",
+      "colsample_bytree": 0.5,
+      "enable_categorical": true,
+      "learning_rate": 0.1,
+      "max_depth": 3,
+      "missing": "nan",
+      "n_estimators": 300,
+      "n_jobs": -1,
+      "random_state": 42,
+      "reg_lambda": 10,
+      "subsample": 1.0,
+      "tree_method": "hist"
+    },
+    "preprocessing": {
+      "numeric": "median imputation (18 columns)",
+      "binary": "most-frequent imputation (7 columns)",
+      "categorical": "constant 'unknown' imputation + one-hot, handle_unknown=infrequent_if_exist, min_frequency=0.002 (4 columns)",
+      "scaling": "none",
+      "log_transform": "none",
+      "output_features": 111
+    }
+  },
+  "input_contract": {
+    "prediction_time": "order_placement (purchase timestamp); all history features are as-of the purchase timestamp (strictly earlier observed outcomes)",
+    "population": "delivered orders with items (use case delivery_duration)",
+    "feature_config": "full",
+    "n_features": 29,
+    "features": [
+      {
+        "name": "price_total",
+        "kind": "numeric",
+        "pandas_dtype": "float64",
+        "stage": "purchase",
+        "log1p_candidate": true,
+        "note": "sum of item prices"
+      },
+      {
+        "name": "freight_total",
+        "kind": "numeric",
+        "pandas_dtype": "float64",
+        "stage": "purchase",
+        "log1p_candidate": true,
+        "note": "sum of item freight values"
+      },
+      {
+        "name": "freight_to_price",
+        "kind": "numeric",
+        "pandas_dtype": "float64",
+        "stage": "purchase",
+        "log1p_candidate": true,
+        "note": "freight_total / price_total"
+      },
+      {
+        "name": "n_items",
+        "kind": "numeric",
+        "pandas_dtype": "float64",
+        "stage": "purchase",
+        "log1p_candidate": true,
+        "note": ""
+      },
+      {
+        "name": "n_products",
+        "kind": "numeric",
+        "pandas_dtype": "float64",
+        "stage": "purchase",
+        "log1p_candidate": true,
+        "note": "unique products"
+      },
+      {
+        "name": "weight_total_g",
+        "kind": "numeric",
+        "pandas_dtype": "float64",
+        "stage": "purchase",
+        "log1p_candidate": true,
+        "note": "sum of known item weights; 0 g treated as missing"
+      },
+      {
+        "name": "volume_total_cm3",
+        "kind": "numeric",
+        "pandas_dtype": "float64",
+        "stage": "purchase",
+        "log1p_candidate": true,
+        "note": ""
+      },
+      {
+        "name": "longest_side_max_cm",
+        "kind": "numeric",
+        "pandas_dtype": "float64",
+        "stage": "purchase",
+        "log1p_candidate": true,
+        "note": ""
+      },
+      {
+        "name": "distance_primary_km",
+        "kind": "numeric",
+        "pandas_dtype": "float64",
+        "stage": "purchase",
+        "log1p_candidate": true,
+        "note": "haversine between prefix centroids (D-17)"
+      },
+      {
+        "name": "purchase_hour",
+        "kind": "numeric",
+        "pandas_dtype": "int32",
+        "stage": "purchase",
+        "log1p_candidate": false,
+        "note": "0..23; weak effect (Phase 2)"
+      },
+      {
+        "name": "hist_seller_mean_days",
+        "kind": "numeric",
+        "pandas_dtype": "float64",
+        "stage": "history",
+        "log1p_candidate": true,
+        "note": "mean delivery days of the seller's earlier delivered single-seller orders"
+      },
+      {
+        "name": "hist_seller_late_rate",
+        "kind": "numeric",
+        "pandas_dtype": "float64",
+        "stage": "history",
+        "log1p_candidate": false,
+        "note": "late rate of the seller's earlier delivered orders"
+      },
+      {
+        "name": "hist_seller_low_rate",
+        "kind": "numeric",
+        "pandas_dtype": "float64",
+        "stage": "history",
+        "log1p_candidate": false,
+        "note": "poor-review rate of the seller's earlier answered reviews"
+      },
+      {
+        "name": "hist_seller_n_prior",
+        "kind": "numeric",
+        "pandas_dtype": "float64",
+        "stage": "history",
+        "log1p_candidate": true,
+        "note": "fewest prior DELIVERED single-seller orders (outcomes observed) among the order's sellers"
+      },
+      {
+        "name": "hist_seller_orders_placed",
+        "kind": "numeric",
+        "pandas_dtype": "float64",
+        "stage": "history",
+        "log1p_candidate": true,
+        "note": "orders already PLACED with the seller (fewest among the order's sellers); known at purchase, no maturity needed"
+      },
+      {
+        "name": "sys_trailing_late_rate",
+        "kind": "numeric",
+        "pandas_dtype": "float64",
+        "stage": "history",
+        "log1p_candidate": false,
+        "note": "late rate of ALL deliveries completed in the 14 days before purchase"
+      },
+      {
+        "name": "sys_trailing_log_days",
+        "kind": "numeric",
+        "pandas_dtype": "float64",
+        "stage": "history",
+        "log1p_candidate": false,
+        "note": "mean log1p(days) of those deliveries"
+      },
+      {
+        "name": "state_trailing_late_rate",
+        "kind": "numeric",
+        "pandas_dtype": "float64",
+        "stage": "history",
+        "log1p_candidate": false,
+        "note": "same, for the customer's state over 28 days"
+      },
+      {
+        "name": "weight_incomplete",
+        "kind": "binary",
+        "pandas_dtype": "int64",
+        "stage": "purchase",
+        "log1p_candidate": false,
+        "note": "1 if any item weight is missing"
+      },
+      {
+        "name": "same_state",
+        "kind": "binary",
+        "pandas_dtype": "float64",
+        "stage": "purchase",
+        "log1p_candidate": false,
+        "note": "customer state == primary seller state"
+      },
+      {
+        "name": "distance_missing",
+        "kind": "binary",
+        "pandas_dtype": "int64",
+        "stage": "purchase",
+        "log1p_candidate": false,
+        "note": "1 if the primary distance could not be computed"
+      },
+      {
+        "name": "hist_seller_delivery_missing",
+        "kind": "binary",
+        "pandas_dtype": "int64",
+        "stage": "history",
+        "log1p_candidate": false,
+        "note": "1 if some seller lacks the minimum delivery history"
+      },
+      {
+        "name": "hist_seller_review_missing",
+        "kind": "binary",
+        "pandas_dtype": "int64",
+        "stage": "history",
+        "log1p_candidate": false,
+        "note": "1 if some seller lacks the minimum review history"
+      },
+      {
+        "name": "sys_missing",
+        "kind": "binary",
+        "pandas_dtype": "int64",
+        "stage": "history",
+        "log1p_candidate": false,
+        "note": ""
+      },
+      {
+        "name": "state_missing",
+        "kind": "binary",
+        "pandas_dtype": "int64",
+        "stage": "history",
+        "log1p_candidate": false,
+        "note": ""
+      },
+      {
+        "name": "category_primary",
+        "kind": "categorical",
+        "pandas_dtype": "object",
+        "stage": "purchase",
+        "log1p_candidate": false,
+        "note": "English category of the primary item; 'unknown' kept (D-13)"
+      },
+      {
+        "name": "customer_state",
+        "kind": "categorical",
+        "pandas_dtype": "object",
+        "stage": "purchase",
+        "log1p_candidate": false,
+        "note": ""
+      },
+      {
+        "name": "seller_state_primary",
+        "kind": "categorical",
+        "pandas_dtype": "object",
+        "stage": "purchase",
+        "log1p_candidate": false,
+        "note": ""
+      },
+      {
+        "name": "purchase_weekday",
+        "kind": "categorical",
+        "pandas_dtype": "object",
+        "stage": "purchase",
+        "log1p_candidate": false,
+        "note": "Mon..Sun; weak effect (Phase 2)"
+      }
+    ],
+    "categorical_levels": "learned inside the fitted one-hot encoder (72 / 27 / 22 / 7 levels for category_primary / customer_state / seller_state_primary / purchase_weekday)",
+    "extra_columns_accepted_by_pipeline": true,
+    "column_order_sensitive": false
+  },
+  "output_contract": {
+    "output": "predicted delivery duration in days (purchase to customer delivery)",
+    "unit": "days",
+    "decision_threshold": null,
+    "target_transformation": "none: trained directly on raw days (no log wrapper); inverse transform not needed",
+    "negative_predictions": "not clipped by the artifact; none observed in a 2,000-row development sample (min 1.79 d)"
+  },
+  "training": {
+    "data": "data/processed via src.features.dataset.load_modelling_data('delivery_duration', config='full')",
+    "population": "final training set: development rows whose purchase and label precede 2018-06-01 (label maturity, D-49)",
+    "n_records": 75429,
+    "n_records_source": "notebooks/04_delivery_regression.ipynb cell 89 output",
+    "training_window": "purchases before 2018-06-01 (earliest date not stored)",
+    "validation_design": "5 expanding-window chronological folds (D-36)",
+    "tuning": "RandomizedSearchCV, 20 candidates, 5 chronological folds, scoring=neg MAE, random_state=42, run with a log1p/expm1 target wrapper; the final model fits the RAW target with the selected parameters",
+    "tuning_best_cv_mae_under_log_wrapper": 5.2214,
+    "other_search_results": {
+      "ridge_grid_best_mae": 5.3226,
+      "optuna_20_trials_best_mae": 5.2392
+    },
+    "selected_over": "XGBoost Log (CV MAE 5.2214) because of more balanced error metrics and lower under-prediction (notebook cell 86)",
+    "trained_at": "2026-12-19 (artifact file time; notebook execution)",
+    "random_state": 42
+  },
+  "evaluation": {
+    "cross_validation_development": {
+      "candidate": "XGBoost Raw, tuned parameters, 5 folds out-of-fold mean",
+      "MAE": 5.276498,
+      "RMSE": 8.441905,
+      "R2": 0.219575,
+      "mean_bias_days": -1.641266,
+      "baseline_median_MAE": 6.678185,
+      "source": "notebook 04 cells 11, 75"
+    },
+    "out_of_fold_error_profile": {
+      "within_3_days_pct": 43.52,
+      "within_7_days_pct": 78.34,
+      "under_prediction_by_more_than_7_days_pct": 17.05,
+      "orders_30_plus_days": {
+        "avg_actual": 40.782,
+        "avg_predicted": 16.02,
+        "MAE": 24.767
+      },
+      "source": "notebook 04 cells 77, 79"
+    },
+    "reserved_test_existing": {
+      "records": 18603,
+      "MAE": 3.896724,
+      "MSE": 29.908731,
+      "RMSE": 5.468888,
+      "R2": 0.117343,
+      "mean_bias_days": 1.562921,
+      "baseline_median_MAE": 4.877708,
+      "baseline_median_RMSE": 6.301852,
+      "baseline_median_R2": -0.172008,
+      "MAE_improvement_vs_baseline_pct": 20.11,
+      "source": "notebook 04 cells 91-92 (already used; no new test evaluation was run in this preparation)"
+    }
+  },
+  "limitations": [
+    "Experimental; not approved for operational decisions",
+    "Explains little variance (R2 0.12 on the reserved test, 0.22 in development CV)",
+    "Severely under-predicts long deliveries (30+ day orders: mean actual 40.8 vs predicted 16.0 in CV)",
+    "Mean bias flips sign between development CV (-1.64 d, under-predicts) and the reserved test (+1.56 d, over-predicts): regime/promise-policy shift",
+    "Hyperparameters were tuned on a log-target wrapper but the final model uses the raw target",
+    "No prediction clipping; no uncertainty estimate",
+    "Uses as-of history features that require a point-in-time history store at serving (not built yet)",
+    "Reserved test window has been used for this model; it is no longer a clean holdout"
+  ],
+  "environment": {
+    "recorded_in_artifact": false,
+    "training_environment": "unknown (not stored in the artifact; the project .venv listed below was the environment in use)",
+    "current_project_venv": {
+      "python": "3.12.3",
+      "numpy": "2.5.5",
+      "pandas": "3.1.2",
+      "scipy": "1.18.1",
+      "scikit-learn": "1.10.0",
+      "xgboost": "3.4.1",
+      "joblib": "1.6.0",
+      "pyarrow": "26.0.1"
+    }
+  },
+  "provenance": {
+    "notebook": "notebooks/04_delivery_regression.ipynb",
+    "cells": {
+      "final_fit": 89,
+      "test_evaluation": 91,
+      "serialisation": 94
+    },
+    "docs": [
+      "docs/DECISIONS.md D-20, D-37, D-49",
+      "docs/EXPERIMENTS.md"
+    ]
+  },
+  "unknowns": [
+    "Exact training start date",
+    "Training python/library versions (not stored in the artifact)",
+    "Operating units of cost for errors (business loss) not defined"
+  ]
+}
