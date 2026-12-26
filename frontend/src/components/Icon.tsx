@@ -20,6 +20,10 @@ const P: Record<string, string> = {
   up: "M12 19V5M6.5 10.5 12 5l5.5 5.5",
   search: "M10.5 17.5a7 7 0 1 0 0-14 7 7 0 0 0 0 14ZM20.5 20.5l-5-5",
   tag: "M3.5 12.5V4.5h8l9 9-8 8-9-9ZM8 8.5v.2",
+  chevron: "M9 6l6 6-6 6",
+  sort: "M12 5v14M7 14l5 5 5-5",
+  spark: "M12 3v4M12 17v4M3 12h4M17 12h4M6 6l2.5 2.5M15.5 15.5 18 18M6 18l2.5-2.5M15.5 8.5 18 6",
+  grid: "M4 4h7v7H4ZM13 4h7v7h-7ZM4 13h7v7H4ZM13 13h7v7h-7Z",
   parcel: "M4 8l8-4.5L20 8v8.5L12 21l-8-4.5V8ZM4 8l8 4.5L20 8M12 12.5V21M8 6l8 4.5",
 };
 export type IconName = keyof typeof P;

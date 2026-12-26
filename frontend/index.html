@@ -1,9 +1,21 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="dark">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="color-scheme" content="dark light" />
     <title>E-Commerce Predictive Intelligence</title>
+    <script>
+      /* Apply the saved theme before first paint (same rules as theme.tsx: ?theme= wins, then the saved choice, then dark). */
+      (function () {
+        try {
+          var q = new URLSearchParams((location.hash.split("?")[1] || "") + "&" + location.search.slice(1)).get("theme");
+          var s = localStorage.getItem("theme");
+          var m = q === "light" || q === "dark" ? q : s === "light" || s === "dark" ? s : "dark";
+          document.documentElement.dataset.theme = m;
+        } catch (e) { /* keep dark */ }
+      })();
+    </script>
   </head>
   <body>
     <div id="root"></div>

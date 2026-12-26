@@ -1,4 +1,4 @@
-import { ReactNode } from "react";
+import { CSSProperties, ReactNode } from "react";
 import { Link } from "react-router-dom";
 import { ApiError } from "../api/client";
 import { Skeleton } from "./viz";
@@ -11,9 +11,9 @@ export const fmt = {
   day: (v: unknown) => (typeof v === "string" ? v.slice(0, 10) : "—"),
 };
 
-export function Card({ title, subtitle, children, actions, className = "" }: { title?: ReactNode; subtitle?: ReactNode; children: ReactNode; actions?: ReactNode; className?: string }) {
+export function Card({ title, subtitle, children, actions, className = "", style }: { title?: ReactNode; subtitle?: ReactNode; children: ReactNode; actions?: ReactNode; className?: string; style?: CSSProperties }) {
   return (
-    <section className={`card ${className}`}>
+    <section className={`card ${className}`} style={style}>
       {(title || actions) && (
         <header className="card-head">
           <div><h3>{title}</h3>{subtitle && <p className="muted small">{subtitle}</p>}</div>
@@ -25,7 +25,7 @@ export function Card({ title, subtitle, children, actions, className = "" }: { t
   );
 }
 
-export type ChipKind = "neutral" | "ok" | "warn" | "alert" | "info";
+export type ChipKind = "neutral" | "ok" | "warn" | "alert" | "info" | "gold";
 export function Chip({ kind = "neutral", children, title }: { kind?: ChipKind; children: ReactNode; title?: string }) {
   return <span className={`chip chip-${kind}`} title={title}>{children}</span>;
 }
@@ -55,8 +55,14 @@ export function Async<T>({ state, children, label }: { state: { data: T | null; 
   return <div className={state.loading ? "stale" : undefined}>{children(state.data)}</div>;
 }
 
-export function Metric({ label, value, hint, kind }: { label: string; value: ReactNode; hint?: ReactNode; kind?: "ok" | "warn" | "alert" }) {
-  return <div className={`metric ${kind ? `metric-${kind}` : ""}`}><span className="metric-label">{label}</span><span className="metric-value">{value}</span>{hint && <span className="metric-hint">{hint}</span>}</div>;
+/** KPI tile. `meta` is a small monospace pill beside the label; `chart` sits under the hint (only real series, see Sparkline). */
+export function Metric({ label, value, hint, kind, meta, chart, className = "", style }: { label: string; value: ReactNode; hint?: ReactNode; kind?: "ok" | "warn" | "alert"; meta?: ReactNode; chart?: ReactNode; className?: string; style?: CSSProperties }) {
+  return (
+    <div className={`metric ${kind ? `metric-${kind}` : ""} ${className}`} style={style}>
+      <div className="metric-top"><span className="metric-label">{label}</span>{meta && <span className="pill">{meta}</span>}</div>
+      <span className="metric-value">{value}</span>{hint && <span className="metric-hint">{hint}</span>}{chart}
+    </div>
+  );
 }
 
 /** Technical key/value details; only rendered inside a closed <details>. */
@@ -77,9 +83,9 @@ export function Pager({ total, limit, offset, onChange }: { total: number; limit
   const page = Math.floor(offset / limit) + 1, pages = Math.max(1, Math.ceil(total / limit));
   return (
     <div className="pager">
-      <button className="btn" disabled={offset <= 0} onClick={() => onChange(Math.max(0, offset - limit))}>‹ Previous</button>
-      <span className="muted small">Page {page.toLocaleString()} of {pages.toLocaleString()} · {total.toLocaleString()} results</span>
-      <button className="btn" disabled={offset + limit >= total} onClick={() => onChange(offset + limit)}>Next ›</button>
+      <button className="btn" disabled={offset <= 0} onClick={() => onChange(Math.max(0, offset - limit))}>Previous</button>
+      <span className="muted small">Page <span className="num">{page.toLocaleString()}</span> of <span className="num">{pages.toLocaleString()}</span> (<span className="num">{total.toLocaleString()}</span> results)</span>
+      <button className="btn" disabled={offset + limit >= total} onClick={() => onChange(offset + limit)}>Next</button>
     </div>
   );
 }

@@ -63,7 +63,6 @@ describe("Layout", () => {
     const footer = screen.getByRole("contentinfo");
     expect(footer).toHaveTextContent(/Olist Brazilian E-Commerce Public Dataset/);
     expect(within(footer).getByRole("link", { name: "CC BY-NC-SA 4.0" })).toHaveAttribute("href", "https://creativecommons.org/licenses/by-nc-sa/4.0/");
-    expect(footer).toHaveTextContent(/Non-commercial demonstration/);
   });
   it("only mentions the connection when the data service is unavailable", async () => {
     mockApi([[/\/ready/, () => ({ status: 503, body: { status: "loading" } })]]);

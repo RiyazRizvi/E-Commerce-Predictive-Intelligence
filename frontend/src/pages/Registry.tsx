@@ -10,7 +10,7 @@ export default function Registry() {
   const reg = useApi(() => get<RegistryT>("/api/v1/registry"), []);
   return (
     <div>
-      <Hero accent="slate" icon="layers" title="Model Registry">The catalogue of model versions that have been recorded, with when each was added.</Hero>
+      <Hero accent="slate" icon="layers" title="Model Registry" eyebrow={["MLflow", "Exported snapshot"]}>The catalogue of model versions that have been recorded, with when each was added.</Hero>
       <Async state={reg}>{r => !r.available ? (
         <Card title="Registry not available"><p className="muted">The registry overview hasn't been generated yet.</p><Details summary="How to create it"><p className="small">{r.reason}</p></Details></Card>
       ) : (

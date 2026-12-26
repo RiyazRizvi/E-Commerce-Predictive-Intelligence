@@ -6,7 +6,8 @@ import { useApi } from "../hooks/useApi";
 import { Async, Card, Chip, Details, ErrorBox, Hint, Loading, Pager, fmt } from "../components/ui";
 import { useCatalog } from "../catalog";
 import { Icon } from "../components/Icon";
-import { Hero, Journey, RiskMeter } from "../components/viz";
+import { Hero, Journey, RiskMeter, rise } from "../components/viz";
+import { useTheme } from "../theme";
 
 const PAGE = 12;
 const YES_NO = new Set(["weight_incomplete", "same_state", "distance_missing", "hist_seller_delivery_missing", "hist_seller_review_missing", "sys_missing", "state_missing"]);
@@ -23,11 +24,17 @@ export default function Orders() {
     multi_seller: filters.multi || undefined, cold_start_seller: filters.cold || undefined, distance_missing: filters.dist || undefined })), [offset, filters]);
   const setF = (patch: Partial<typeof filters>) => { setOffset(0); setFilters(f => ({ ...f, ...patch })); };
   const pick = (id: string) => setParams({ example: id });
+  const [lookup, setLookup] = useState("");
   return (
     <div>
-      <Hero accent="teal" icon="box" title="Order Intelligence">Choose a past order to see how long it was estimated to take, and whether it looks at risk of arriving late or leaving the customer unhappy.</Hero>
+      <Hero accent="teal" icon="box" title="Order Intelligence" eyebrow={["Order lookup", "Order dossier", "Three signals per order"]}>Choose a past order to see how long it was estimated to take, and whether it looks at risk of arriving late or leaving the customer unhappy.</Hero>
       <div className="split">
-        <Card title="Past orders" subtitle="Newest first">
+        <Card title="Past orders" subtitle={facets.data ? <>Newest first, <span className="num">{facets.data.total.toLocaleString("en-US")}</span> orders</> : "Newest first"} className="rise" style={rise(0)}>
+          <form className="filters" onSubmit={e => { e.preventDefault(); const id = lookup.trim(); if (id) pick(id); }} role="search">
+            <label className="field" style={{ flex: 1, minWidth: 220 }}>Open an order by its full ID
+              <span className="search"><Icon name="search" size={15} /><input value={lookup} onChange={e => setLookup(e.target.value)} placeholder="e.g. 32-character order ID" aria-label="order id" spellCheck={false} className="mono" /></span></label>
+            <button className="btn" type="submit" disabled={!lookup.trim()}>Open</button>
+          </form>
           <div className="filters">
             <label className="field">State
               <select value={filters.state} onChange={e => setF({ state: e.target.value })} aria-label="state filter"><option value="">All</option>{facets.data?.states.map(s => <option key={s}>{s}</option>)}</select></label>
@@ -58,7 +65,8 @@ export default function Orders() {
             </>
           )}</Async>
         </Card>
-        <div>{selected ? <OrderWorkbench key={selected} id={selected} /> : <Card title="Pick an order"><p className="muted">Select an order on the left to see its estimates.</p></Card>}</div>
+        <div className="rise" style={rise(1)}>{selected ? <OrderWorkbench key={selected} id={selected} /> : (
+          <Card><div className="empty"><Icon name="box" size={22} /><h3>Pick an order</h3><p className="small">Select a row on the left, or open an order by its ID. Its delivery estimate and both risk flags appear here.</p></div></Card>)}</div>
       </div>
     </div>
   );
@@ -82,9 +90,13 @@ function OrderWorkbench({ id }: { id: string }) {
   return (
     <>
       <Async state={detail} label="Loading order…">{d => order && (
-        <Card title={`Order ${order.order_id.slice(0, 8)}`} subtitle={`Placed ${fmt.date(order.order_purchase_timestamp)} · customer in ${order.customer_state} · ${order.items.length} item${order.items.length > 1 ? "s" : ""} · ${fmt.money(order.items.reduce((a, b) => a + b.price, 0))} + ${fmt.money(order.items.reduce((a, b) => a + b.freight_value, 0))} shipping`}>
+        <Card title={<>Order <span className="mono">{order.order_id.slice(0, 8)}</span></>} actions={<span className="pill" title={order.order_id}>{order.order_id}</span>}
+          subtitle={<>Placed <span className="num">{fmt.date(order.order_purchase_timestamp)}</span>, customer in {order.customer_state}, {order.items.length} item{order.items.length > 1 ? "s" : ""}, <span className="num">{fmt.money(order.items.reduce((a, b) => a + b.price, 0))}</span> + <span className="num">{fmt.money(order.items.reduce((a, b) => a + b.freight_value, 0))}</span> shipping</>}>
           {result && <Journey placed={order.order_purchase_timestamp} days={result.predictions.delivery_duration.predicted_days} />}
-          <p className="small muted" style={{ margin: "10px 0 0" }}>What actually happened: delivered in {fmt.num(d.recorded_outcome.delivery_days, 1)} days · {d.recorded_outcome.late === null ? "lateness unknown" : d.recorded_outcome.late ? "arrived late" : "arrived on time"} · {d.recorded_outcome.poor_review === null ? "no review" : d.recorded_outcome.poor_review ? "poor review" : "good review"}</p>
+          <div className="outcome"><span>What actually happened:</span>
+            <Chip kind="neutral">delivered in <span className="num">{fmt.num(d.recorded_outcome.delivery_days, 1)}</span> days</Chip>
+            <Chip kind={d.recorded_outcome.late === null ? "neutral" : d.recorded_outcome.late ? "warn" : "ok"}>{d.recorded_outcome.late === null ? "lateness unknown" : d.recorded_outcome.late ? "arrived late" : "arrived on time"}</Chip>
+            <Chip kind={d.recorded_outcome.poor_review === null ? "neutral" : d.recorded_outcome.poor_review ? "warn" : "ok"}>{d.recorded_outcome.poor_review === null ? "no review" : d.recorded_outcome.poor_review ? "poor review" : "good review"}</Chip></div>
           <Details summary="Edit order details and re-run">
             <div className="grid g2">
               <label className="field">Placed at<input value={order.order_purchase_timestamp} onChange={e => setOrder({ ...order, order_purchase_timestamp: e.target.value })} aria-label="purchase time" /></label>
@@ -110,28 +122,32 @@ function OrderWorkbench({ id }: { id: string }) {
       )}</Async>
       {busy && !result && <Loading label="Working out the estimates…" />}
       {error && <ErrorBox error={error} />}
-      {result && <Results r={result} typicalError={typicalError} />}
+      {result && <Results r={result} typicalError={typicalError} actualDays={detail.data?.raw_order.order_id === result.order_id ? detail.data.recorded_outcome.delivery_days : null} />}
     </>
   );
 }
 
 function RiskCard({ title, icon, p, hint, model }: { title: string; icon: "truck" | "smile"; p: ClassPrediction; hint?: string; model: string }) {
   return (
-    <div className={`pred ${p.alert ? "lvl-high" : "lvl-low"}`} data-testid={`pred-${p.model_id}`}>
-      <h4><Icon name={icon} size={18} />{title}</h4>
-      <div className={`answer ${p.alert ? "lvl-high-t" : "lvl-low-t"}`}>{p.alert ? "Higher risk" : "Typical risk"}</div>
+    <div className={`signal ${p.alert ? "lvl-high" : "lvl-low"}`} data-testid={`pred-${p.model_id}`}>
+      <div className="signal-head"><h4><Icon name={icon} size={16} />{title}</h4><Chip kind={p.alert ? "warn" : "ok"}>{p.alert ? "Flagged" : "Not flagged"}</Chip></div>
+      <div className={`answer lvl-word ${p.alert ? "lvl-high-t" : "lvl-low-t"}`}>{p.alert ? "Higher risk" : "Typical risk"}</div>
       <RiskMeter score={p.probability} threshold={p.threshold} />
       <div className="small muted">{p.alert ? "Above the level at which orders get flagged." : "Below the level at which orders get flagged."}</div>
       {hint && <Hint model={model}>{hint}</Hint>}
       <Details summary="How is this worked out?">
-        <p className="small muted">Risk score {fmt.num(p.probability, 2)}; orders are flagged from {p.threshold}. The score ranks orders from lower to higher risk. It is not an exact chance.</p>
+        <p className="small muted">Risk score <span className="num">{fmt.num(p.probability, 2)}</span>; orders are flagged from <span className="num">{p.threshold}</span>. The score ranks orders from lower to higher risk. It is not an exact chance.</p>
       </Details>
     </div>
   );
 }
 
-function Results({ r, typicalError }: { r: OrderResult; typicalError?: number }) {
+/** A few inputs worth seeing at a glance. Shown as values, not ranked by influence: the tools don't report per-order attributions. */
+const KEY_INPUTS = ["distance_primary_km", "hist_seller_late_rate", "hist_seller_mean_days", "sys_trailing_late_rate", "freight_total", "n_items"];
+
+function Results({ r, typicalError, actualDays }: { r: OrderResult; typicalError?: number; actualDays?: number | null }) {
   const cat = useCatalog();
+  const { palette } = useTheme();
   const d = r.predictions.delivery_duration;
   const groups = useMemo(() => {
     const g: Record<string, [string, number | string | null][]> = {};
@@ -142,19 +158,39 @@ function Results({ r, typicalError }: { r: OrderResult; typicalError?: number })
   if (r.flags.cold_start_seller_history) notes.push("This seller has little delivery history yet, so the estimates are less certain.");
   if (r.flags.distance_missing) notes.push("The distance between seller and customer could not be worked out.");
   Object.values(r.flags.unseen_categories).flat().forEach(u => notes.push(`This order includes a value (“${u.value}”) the tools have rarely seen.`));
+  const keys = KEY_INPUTS.filter(k => k in r.features);
+  const scale = Math.max(d.predicted_days, actualDays ?? 0, 1);
+  const hasActual = typeof actualDays === "number";
   return (
-    <Card title="Estimates for this order">
-      <div className="results-grid">
-        <div className="pred is-time" data-testid="pred-delivery_duration">
-          <h4><Icon name="clock" size={18} />{cat.toolTitle("delivery_duration")}</h4>
-          <div className="answer">{d.predicted_days.toFixed(1)} <span className="small muted">days</span></div>
+    <Card title={<span className="dossier-title">Risk summary</span>} subtitle="Three signals for this order, from the three prediction tools.">
+      <div className="signal-grid">
+        <div className="signal" data-testid="pred-delivery_duration">
+          <div className="signal-head"><h4><Icon name="clock" size={16} />{cat.toolTitle("delivery_duration")}</h4>{hasActual && <span className="pill">vs recorded outcome</span>}</div>
+          <div className="days-compare">
+            <div><small>Estimated</small><div className="answer">{d.predicted_days.toFixed(1)}<span className="unit">days</span></div></div>
+            {hasActual && <div><small>Actually took</small><div className="answer" style={{ color: "var(--ink-2)" }}>{actualDays!.toFixed(1)}<span className="unit">days</span></div></div>}
+          </div>
+          {hasActual && (
+            <div className="daybar" aria-hidden="true">
+              <div className="daybar-row"><span>Estimated</span><span className="track"><span className="fill" style={{ width: `${Math.max(0, d.predicted_days / scale) * 100}%`, background: palette.accent }} /></span></div>
+              <div className="daybar-row"><span>Actual</span><span className="track"><span className="fill" style={{ width: `${(actualDays! / scale) * 100}%`, background: palette.then }} /></span></div>
+            </div>)}
           <div className="small muted">{typicalError ? `On past orders, estimates were typically off by about ${Math.round(typicalError)} days.` : "A rough estimate."}</div>
           {d.negative_prediction && <p className="hint" role="note">The tool produced a value below zero days ({d.predicted_days.toFixed(3)}). {cat.limitation("delivery_duration", "negative_predictions")?.hint ?? "It is shown as produced."}</p>}
         </div>
-        <RiskCard title={cat.toolTitle("late_delivery")} icon="truck" p={r.predictions.late_delivery} model="late_delivery" hint={cat.limitation("late_delivery")?.hint} />
-        <RiskCard title={cat.toolTitle("customer_dissatisfaction")} icon="smile" p={r.predictions.customer_dissatisfaction} model="customer_dissatisfaction" hint={cat.limitation("customer_dissatisfaction")?.hint} />
+        <div className="grid g2" style={{ gap: 12 }}>
+          <RiskCard title={cat.toolTitle("late_delivery")} icon="truck" p={r.predictions.late_delivery} model="late_delivery" hint={cat.limitation("late_delivery")?.hint} />
+          <RiskCard title={cat.toolTitle("customer_dissatisfaction")} icon="smile" p={r.predictions.customer_dissatisfaction} model="customer_dissatisfaction" hint={cat.limitation("customer_dissatisfaction")?.hint} />
+        </div>
       </div>
-      {notes.length > 0 && <div className="stack" style={{ marginTop: 12 }}>{notes.map((n, i) => <div key={i} className="tint small"><Icon name="info" size={16} /> {n}</div>)}</div>}
+      <h4 className="subhead">Why this order may be flagged</h4>
+      {notes.length > 0
+        ? <div className="factors">{notes.map((n, i) => <div key={i} className="factor"><Icon name="alert" size={15} />{n}</div>)}</div>
+        : <div className="factors"><div className="factor is-info"><Icon name="info" size={15} />Nothing unusual about this order's data: no missing distance, no new seller, no rarely seen values.</div></div>}
+      {keys.length > 0 && <>
+        <div className="key-inputs">{keys.map(k => <div key={k} className="key-input"><span>{cat.featureLabel(k)}</span><b>{value(k, r.features[k])}</b></div>)}</div>
+        <p className="small muted" style={{ margin: "8px 0 0" }}>Inputs shown as recorded. The tools don't report how much each input moved this particular score.</p>
+      </>}
       <Details summary="What the tools looked at">
         <div className="feat-groups">{Object.entries(groups).map(([name, rows]) => (
           <div key={name}><h4 className="muted small">{name}</h4><div className="feat-list">{rows.map(([k, v]) => <div key={k} className="feat"><span>{cat.featureLabel(k)}</span><b>{value(k, v)}</b></div>)}</div></div>))}</div>
@@ -177,13 +213,13 @@ function BatchScorer({ ids }: { ids: string[] }) {
   const rows = state.rows;
   return (
     <div style={{ marginTop: 14 }}>
-      <button className="btn" onClick={run} disabled={state.busy || ids.length === 0}>{state.busy ? "Working…" : `Compare all ${ids.length} orders on this page`}</button>
+      <button className="btn" onClick={run} disabled={state.busy || ids.length === 0}><Icon name="grid" size={14} />{state.busy ? "Working…" : `Compare all ${ids.length} orders on this page`}</button>
       {state.error && <ErrorBox error={state.error} />}
       {rows && (
         <div className="table-wrap" style={{ marginTop: 10 }}><table aria-label="comparison">
           <thead><tr><th>Order</th><th className="right">Delivery time</th><th>Late delivery</th><th>Unhappy customer</th></tr></thead>
           <tbody>{rows.map(r => (<tr key={r.order_id}><td className="mono">{r.order_id.slice(0, 8)}</td>
-            <td className="right">{r.predictions.delivery_duration.predicted_days.toFixed(1)} days</td>
+            <td className="right">{r.predictions.delivery_duration.predicted_days.toFixed(1)} d</td>
             <td>{r.predictions.late_delivery.alert ? <Chip kind="warn">Higher risk</Chip> : <Chip kind="ok">Typical</Chip>}</td>
             <td>{r.predictions.customer_dissatisfaction.alert ? <Chip kind="warn">Higher risk</Chip> : <Chip kind="ok">Typical</Chip>}</td></tr>))}</tbody>
         </table></div>)}
